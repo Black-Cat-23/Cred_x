@@ -7,18 +7,22 @@
 :root {
   --primary: #FFFFFF;
   --secondary: #A1A1AA;
-  --background: #0A0A0A;
-  --surface: #111111;
-  --border: rgba(255, 255, 255, 0.08);
-  --accent: #3B82F6;
-  --error: #EF4444;
-  --success: #10B981;
+  --background: #020202;
+  --surface: #0A0A0A;
+  --border: rgba(255, 255, 255, 0.05);
+  --accent: #A855F7; /* Neon Purple */
+  --accent-alt: #06B6D4; /* Electric Cyan */
+  --error: #FF4B6B;
+  --success: #00FF9D;
+  --glow-purple: rgba(168, 85, 247, 0.15);
+  --glow-cyan: rgba(6, 182, 212, 0.15);
 }
 
 * {
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  cursor: none; /* We'll implement a custom cursor for premium feel */
 }
 
 body {
@@ -28,6 +32,11 @@ body {
   overflow-x: hidden;
   font-family: 'Inter', sans-serif;
   letter-spacing: -0.01em;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: white;
 }
 
 h1, h2, h3, h4, .font-heading {
