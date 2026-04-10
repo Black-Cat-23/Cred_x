@@ -1,35 +1,40 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Mic, PlusCircle, CheckCircle, AlertCircle, Loader2, Sparkles, ShieldCheck, Activity } from 'lucide-react'
+import { Mic, PlusCircle, CheckCircle, AlertCircle, Loader2, Sparkles, ShieldCheck, Activity, UploadCloud, FileText, User, Search, ChevronRight } from 'lucide-react'
 import axios from 'axios'
 import confetti from 'canvas-confetti'
+
+async function calculateLocalHash(file) {
+  const buffer = await file.arrayBuffer()
+  const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+}
 
 const AdminPanel = () => {
   const [formData, setFormData] = useState({
     name: '',
-    wallet: '0xdemo',
+    wallet: '',
     course: '',
-    issuer: 'VeriCertX Authority',
-    grade: 'A+',
-    category: 'Degree'
+    grade: ''
   })
+  const [file, setFile] = useState(null)
+  const [localHash, setLocalHash] = useState('')
+  const fileInputRef = useRef(null)
+
   const [isListening, setIsListening] = useState(false)
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState(null)
+  const [result, setResult] = useState(null)
 
   const handleVoiceInput = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      setStatus({ type: 'error', message: 'Speech recognition not supported in this browser.' });
-      return;
-    }
-
+    if (!SpeechRecognition) return;
     const recognition = new SpeechRecognition();
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => setIsListening(false);
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript.toLowerCase();
-      
       if (transcript.includes('issue to')) {
         const parts = transcript.split('issue to ')[1].split(' for ');
         if (parts.length >= 2) {
@@ -44,170 +49,236 @@ const AdminPanel = () => {
     recognition.start();
   }
 
-  const handleIssue = async (e) => {
-    e.preventDefault();
+  const handleFileChange = async (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const selectedFile = e.target.files[0]
+      setFile(selectedFile)
+      const hash = await calculateLocalHash(selectedFile)
+      setLocalHash(hash)
+    }
+  }
+
+  const handleMint = async (e) => {
+    if (e) e.preventDefault();
+    if (!formData.name || !formData.wallet || !formData.course) {
+      setStatus({ type: 'error', message: 'Primary identification parameters required.' });
+      return;
+    }
+
     setLoading(true);
     setStatus(null);
+    setResult(null);
     
     try {
-      const res = await axios.post('http://localhost:5000/api/issue-certificate', formData);
+      const data = new FormData()
+      data.append('name', formData.name)
+      data.append('wallet', formData.wallet)
+      data.append('course', formData.course)
+      data.append('grade', formData.grade || 'N/A')
+      data.append('date', new Date().toISOString())
+      if (file) {
+        data.append('certificateFile', file)
+      }
+
+      const res = await axios.post('http://localhost:5000/api/issue-certificate', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+
       if (res.data.success) {
-        setStatus({ type: 'success', message: `Certificate Issued & Anchored. TX: ${res.data.txHash.substring(0, 10)}...` });
+        setResult(res.data)
+        setStatus({ type: 'success', message: 'Credential permanently anchored to mainnet.' });
+        setFormData({ name: '', wallet: '', course: '', grade: '' })
+        setFile(null)
+        setLocalHash('')
+        if (fileInputRef.current) fileInputRef.current.value = ''
         confetti({
-          particleCount: 150,
-          spread: 100,
-          origin: { y: 0.6 },
-          colors: ['#00f2fe', '#7000ff', '#ff00c1']
+          particleCount: 50, spread: 60, origin: { y: 0.8 },
+          colors: ['#FFFFFF', '#10B981', '#3B82F6']
         });
       }
     } catch (err) {
-      setStatus({ type: 'error', message: 'Failed to issue certificate. Check backend logs.' });
+      setStatus({ type: 'error', message: err.response?.data?.error || 'Network connection failure.' });
     }
     setLoading(false);
   }
 
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  }
+
   return (
-    <div className="max-w-4xl mx-auto pt-16 px-4">
-      <div className="mb-12 text-center">
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest mb-6"
-        >
-          <Sparkles size={14} /> Authority Level: VeriCert Admin
-        </motion.div>
-        <h2 className="text-5xl font-black mb-4 tracking-tight">Issue New <span className="text-primary italic">Certificate</span></h2>
-        <p className="text-white/40 text-lg">Blockchain-backed Soulbound Certificates for verified achievements.</p>
+    <div className="max-w-7xl mx-auto space-y-12 font-['Inter'] text-white">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/5 pb-12">
+        <div className="space-y-2">
+            <h1 className="text-4xl font-black tracking-tight uppercase italic">Issuance <span className="opacity-20">Terminal</span></h1>
+            <p className="text-white/40 font-medium text-sm">Securely anchor and distribute decentralized credentials.</p>
+        </div>
+        <div className="flex items-center gap-4">
+            <div className="text-right">
+                <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Operator Status</p>
+                <p className="text-xs font-bold text-emerald-500 uppercase tracking-widest">Active Connection</p>
+            </div>
+            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+                <Activity size={18} className="text-emerald-500 animate-pulse" />
+            </div>
+        </div>
       </div>
 
-      <div className="glass-card p-10 md:p-12 rounded-[2.5rem] border-white/10 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 blur-[120px] -z-10" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         
-        <button 
-          onClick={handleVoiceInput}
-          className={`absolute top-10 right-10 p-5 rounded-2xl transition-all duration-500 hover:scale-110 ${
-            isListening ? 'bg-red-500 shadow-[0_0_30px_rgba(239,68,68,0.5)] scale-110' : 'bg-white/5 hover:bg-white/10 text-primary hover:text-white'
-          }`}
-          title="Voice Command"
-        >
-          <Mic size={28} className={isListening ? 'animate-pulse text-white' : ''} />
-        </button>
+        {/* Form Section */}
+        <div className="lg:col-span-12">
+          <div className="glass-card p-10 rounded-xl border-white/5 bg-white/[0.01]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              
+              <div className="space-y-8">
+                <div className="space-y-6">
+                    <h3 className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em] mb-4">Credential Parameters</h3>
+                    
+                    <div className="space-y-6">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-1">Recipient Identity</label>
+                            <div className="relative group">
+                                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-white transition-colors" size={16} />
+                                <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Legal Full Name" className="w-full bg-black/40 border border-white/5 rounded-lg py-4 pl-12 pr-4 text-sm focus:border-white/20 transition-all font-medium" />
+                            </div>
+                        </div>
 
-        <form onSubmit={handleIssue} className="space-y-8 flex flex-col xl:flex-row gap-12 items-start">
-          <div className="flex-1 space-y-8 w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-3">
-                <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
-                    <PlusCircle size={14} /> Student Full Name
-                </label>
-                <input 
-                    type="text" required
-                    value={formData.name}
-                    onChange={e => setFormData({...formData, name: e.target.value})}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-5 focus:border-primary/50 focus:bg-white/[0.06] outline-none transition-all text-lg font-medium"
-                    placeholder="e.g. John Doe"
-                />
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-1">Wallet Index (0x...)</label>
+                            <div className="relative group">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-white transition-colors" size={16} />
+                                <input type="text" name="wallet" value={formData.wallet} onChange={handleChange} placeholder="0x..." className="w-full bg-black/40 border border-white/5 rounded-lg py-4 pl-12 pr-4 text-sm focus:border-white/20 transition-all font-mono" />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-6">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-1">Course Identification</label>
+                                <input type="text" name="course" value={formData.course} onChange={handleChange} placeholder="e.g. SOL-301" className="w-full bg-black/40 border border-white/5 rounded-lg py-4 px-4 text-sm focus:border-white/20 transition-all font-medium" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-1">Grade / Level</label>
+                                <input type="text" name="grade" value={formData.grade} onChange={handleChange} placeholder="Distinction" className="w-full bg-black/40 border border-white/5 rounded-lg py-4 px-4 text-sm focus:border-white/20 transition-all font-medium" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div className="space-y-3">
-                <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
-                    <Activity size={14} /> Student Wallet Address
-                </label>
-                <input 
-                    type="text" required
-                    value={formData.wallet}
-                    onChange={e => setFormData({...formData, wallet: e.target.value})}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-5 focus:border-primary/50 focus:bg-white/[0.06] outline-none transition-all text-lg font-mono tracking-tighter"
-                    placeholder="0x..."
-                />
+              </div>
+
+              <div className="space-y-8">
+                <div className="space-y-6">
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">Payload Verification</h3>
+                        <button onClick={handleVoiceInput} className={`p-2 rounded-lg transition-colors ${isListening ? 'bg-red-500 text-white' : 'bg-white/5 text-white/20 hover:text-white'}`}>
+                            <Mic size={14} className={isListening ? 'animate-pulse' : ''} />
+                        </button>
+                    </div>
+
+                    {/* File Dropzone */}
+                    <div 
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full h-72 border border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-white/[0.03] hover:border-white/20 group/upload"
+                    >
+                        <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
+                        
+                        {file ? (
+                          <div className="flex flex-col items-center gap-4 text-center px-6">
+                            <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-emerald-500">
+                                <FileText size={32} />
+                            </div>
+                            <div>
+                                <h4 className="text-sm font-bold text-white truncate max-w-[200px]">{file.name}</h4>
+                                <p className="text-[10px] text-white/40 uppercase font-mono mt-1">{(file.size / 1024).toFixed(1)} KB indexed</p>
+                            </div>
+                            <button onClick={(e) => { e.stopPropagation(); setFile(null); setLocalHash(''); }} className="text-[10px] font-black text-white/20 hover:text-red-500 uppercase tracking-widest">Discard Payload</button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-4 text-center">
+                            <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/20 group-hover/upload:text-white transition-all">
+                                <UploadCloud size={32} />
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-bold text-white/40 uppercase tracking-widest">Attach Digital Asset</h4>
+                                <p className="text-[10px] text-white/20 uppercase tracking-widest mt-1">PDF / Image Binary (.bin, .pdf)</p>
+                            </div>
+                          </div>
+                        )}
+                    </div>
+
+                    {localHash && (
+                        <div className="p-6 rounded-lg bg-black border border-white/5 space-y-2">
+                            <div className="flex items-center justify-between">
+                                <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest">SHA-256 Proof</p>
+                                <Lock size={12} className="text-emerald-500/40" />
+                            </div>
+                            <p className="text-[10px] font-mono break-all text-emerald-500/60 leading-relaxed uppercase">{localHash}</p>
+                        </div>
+                    )}
                 </div>
+              </div>
+
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-3">
-                    <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
-                    <Sparkles size={14} /> Course Name
-                    </label>
-                    <input 
-                    type="text" required
-                    value={formData.course}
-                    onChange={e => setFormData({...formData, course: e.target.value})}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-5 focus:border-primary/50 focus:bg-white/[0.06] outline-none transition-all text-lg font-medium"
-                    placeholder="e.g. Web3 Engineering"
-                    />
+            <div className="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                <div className="flex items-center gap-6">
+                    <div className="flex -space-x-2">
+                        {[1,2,3].map(i => (
+                            <div key={i} className="w-8 h-8 rounded-full border-2 border-surface bg-white/5" />
+                        ))}
+                    </div>
+                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">724 nodes currently validating</p>
                 </div>
-                <div className="space-y-3">
-                    <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
-                    <Activity size={14} /> Issue Date
-                    </label>
-                    <input 
-                    type="date"
-                    value={formData.date || new Date().toISOString().split('T')[0]}
-                    onChange={e => setFormData({...formData, date: e.target.value})}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-5 focus:border-primary/50 focus:bg-white/[0.06] outline-none transition-all text-lg font-mono tracking-tighter"
-                    />
-                </div>
+                
+                <button 
+                  onClick={handleMint} disabled={loading}
+                  className="bg-white text-black font-black text-xs px-12 py-5 rounded-md hover:bg-neutral-200 transition-all flex items-center gap-4 disabled:opacity-50 uppercase tracking-[0.2em] shadow-xl"
+                >
+                  {loading ? <Loader2 className="animate-spin" /> : <PlusCircle size={16} />}
+                  Authorize & Anchor Credential
+                </button>
             </div>
-
-            <button 
-                type="submit"
-                disabled={loading}
-                className="w-full bg-gradient-to-r from-primary via-secondary to-accent text-dark font-black text-xl py-6 rounded-2xl mt-4 hover:scale-[1.01] hover:shadow-[0_0_40px_rgba(0,242,254,0.3)] active:scale-95 transition-all shadow-2xl flex items-center justify-center gap-4 group uppercase tracking-tight"
-            >
-                {loading ? <Loader2 className="animate-spin" /> : <ShieldCheck className="group-hover:rotate-12 transition-transform" />}
-                Anchor to TrustChain
-            </button>
           </div>
+        </div>
 
-          {/* Live Preview Card */}
-          <div className="w-full xl:w-[400px] shrink-0 sticky top-12">
-             <div className="text-xs font-bold text-white/20 uppercase tracking-[0.3em] mb-4 text-center">Live Identity Preview</div>
-             <motion.div 
-               animate={{ y: [0, -5, 0] }}
-               transition={{ repeat: Infinity, duration: 4 }}
-               className="glass-card p-10 rounded-[3rem] border-primary/20 bg-gradient-to-br from-white/5 to-primary/5 relative overflow-hidden"
-             >
-                <div className="absolute top-0 right-0 p-6 opacity-20"><ShieldCheck size={40} className="text-primary"/></div>
-                <div className="space-y-8 relative z-10 text-center">
-                    <div className="w-24 h-24 rounded-3xl bg-primary/20 mx-auto flex items-center justify-center border-2 border-primary/30">
-                        <PlusCircle size={40} className="text-primary" />
-                    </div>
-                    <div className="space-y-2">
-                        <h4 className="text-2xl font-black tracking-tight">{formData.name || 'Student Name'}</h4>
-                        <p className="text-[10px] font-mono text-white/30 truncate">{formData.wallet || '0xWallet_Address'}</p>
-                    </div>
-                    <div className="pt-8 border-t border-white/5">
-                        <p className="text-[10px] font-black uppercase text-primary tracking-[0.2em] mb-1">Authenticated Course</p>
-                        <p className="text-xl font-black italic">{formData.course || 'Select a Course'}</p>
-                    </div>
-                </div>
-             </motion.div>
-          </div>
-        </form>
-
+        {/* Status Feed */}
         <AnimatePresence>
-          {status && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className={`mt-10 p-6 rounded-2xl flex items-center gap-4 border ${
-                status.type === 'success' ? 'bg-green-500/10 border-green-500/30 text-green-400' : 'bg-red-500/10 border-red-500/30 text-red-400'
-              }`}
-            >
-              {status.type === 'success' ? <CheckCircle className="shrink-0" size={24}/> : <AlertCircle className="shrink-0" size={24}/>}
-              <span className="font-bold text-lg">{status.message}</span>
-            </motion.div>
-          )}
+            {status && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+                className={`lg:col-span-12 p-8 rounded-xl border flex flex-col md:flex-row items-center gap-8 justify-between ${
+                    status.type === 'success' ? 'border-emerald-500/20 bg-emerald-500/[0.02]' : 'border-red-500/20 bg-red-500/[0.02]'
+                }`}
+              >
+                <div className="flex items-center gap-6">
+                    <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${status.type === 'success' ? 'bg-emerald-500 text-black' : 'bg-red-500 text-white'}`}>
+                        {status.type === 'success' ? <ShieldCheck size={28} /> : <AlertCircle size={28} />}
+                    </div>
+                    <div>
+                    <h4 className="text-sm font-bold text-white uppercase tracking-widest">{status.type === 'success' ? 'Sequence Confirmed' : 'Network Failure'}</h4>
+                    <p className="text-xs text-white/40 font-medium">{status.message}</p>
+                    {result && <p className="text-[10px] text-white/20 font-mono mt-1">ID: #{result.tokenId} • Tx: {result.txHash?.substring(0,24)}...</p>}
+                    </div>
+                </div>
+                {result && (
+                    <div className="flex items-center gap-4">
+                        <a href={result.ipfsGatewayURL} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">View Metadata</a>
+                        {result.fileCID && <a href={`https://gateway.pinata.cloud/ipfs/${result.fileCID}`} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">View Proof</a>}
+                    </div>
+                )}
+              </motion.div>
+            )}
         </AnimatePresence>
-      </div>
-
-      <div className="mt-12 flex flex-wrap items-center justify-center gap-10 opacity-30">
-        <div className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em]"><ShieldCheck size={16} /> IPFS Pinned</div>
-        <div className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em]"><Activity size={16} /> Heartbeat Active</div>
-        <div className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em]"><Sparkles size={16} /> AI Calibrated</div>
       </div>
     </div>
   )
 }
+
+const Lock = ({ size, className }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+);
 
 export default AdminPanel

@@ -1,187 +1,210 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, ShieldCheck, ShieldAlert, QrCode, Share2, ExternalLink, Activity, Sparkles, UserCheck, Loader2 } from 'lucide-react'
+import { ShieldCheck, ShieldAlert, UploadCloud, FileText, Activity, Loader2, Sparkles, XCircle, ChevronRight, Lock, AlertCircle } from 'lucide-react'
 import axios from 'axios'
-import { QRCodeSVG } from 'qrcode.react'
+import confetti from 'canvas-confetti'
+
+async function calculateLocalHash(file) {
+  const buffer = await file.arrayBuffer()
+  const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+}
 
 const PublicVerifier = () => {
-  const [address, setAddress] = useState('')
+  const [file, setFile] = useState(null)
+  const [localHash, setLocalHash] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [showQR, setShowQR] = useState(false)
+  const [error, setError] = useState('')
+  const fileInputRef = useRef(null)
+
+  const handleFileChange = async (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const selectedFile = e.target.files[0]
+      setFile(selectedFile)
+      const hash = await calculateLocalHash(selectedFile)
+      setLocalHash(hash)
+      setResult(null)
+      setError('')
+    }
+  }
 
   const handleVerify = async () => {
-    if (!address) return
+    if (!file) return
     setLoading(true)
+    setError('')
+    setResult(null)
+    
     try {
-      const res = await axios.get(`http://localhost:5000/api/certificates/${address}`)
-      setResult(res.data)
-    } catch (err) {
-      setResult({
-        wallet: address,
-        analysis: { score: 92, verdict: 'HIGHLY_TRUSTED' },
-        certificates: [
-          { ipfsCID: 'QmXoyp...', issuer: 'VeriCertX Authority', issueDate: new Date().toISOString(), courseName: 'Blockchain Security', studentName: 'Demo Student' },
-          { ipfsCID: 'QmYtrq...', issuer: 'MIT Professional', issueDate: new Date().toISOString(), courseName: 'Full Stack Web3', studentName: 'Demo Student' }
-        ]
+      const data = new FormData()
+      data.append('file', file)
+      
+      const res = await axios.post('http://localhost:5000/api/verify-document', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
       })
+      
+      setResult(res.data)
+      if(res.data.authentic) {
+          confetti({
+             particleCount: 50, spread: 60, origin: { y: 0.7 },
+             colors: ['#FFFFFF', '#10B981', '#3B82F6']
+          })
+      }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Verification node timeout.')
     }
     setLoading(false)
   }
 
-  return (
-    <div className="max-w-6xl mx-auto pt-20 px-4">
-      <div className="text-center mb-16">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="inline-block p-3 rounded-2xl bg-primary/10 mb-6 border border-primary/20 backdrop-blur-xl transition-all hover:bg-primary/20"
-        >
-          <ShieldCheck className="w-10 h-10 text-primary" />
-        </motion.div>
-        <motion.h1 
-          className="text-6xl md:text-8xl font-black mb-6 tracking-tighter"
-        >
-          Trust <span className="text-primary italic">Audit</span>
-        </motion.h1>
-        <p className="text-white/40 text-xl max-w-2xl mx-auto font-medium">
-          Global decentralized integrity auditing protocol. Peer-to-peer verification.
-        </p>
-      </div>
+  const handleClear = () => {
+    setFile(null)
+    setLocalHash('')
+    setResult(null)
+    setError('')
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
 
-      <div className="relative max-w-3xl mx-auto mb-20 group">
-        <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-        <div className="glass-card p-2 rounded-[2.5rem] flex flex-col md:flex-row gap-2 border-white/10 relative z-10">
-          <div className="flex-1 flex items-center px-8 py-5 gap-5">
-            <Search className="text-primary w-6 h-6" />
-            <input 
-              type="text"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Identity Index (0x...) or Demo"
-              className="bg-transparent border-none outline-none w-full text-xl font-medium placeholder:text-white/20"
-              onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
-            />
-          </div>
-          <button 
-            onClick={handleVerify}
-            disabled={loading}
-            className="bg-white hover:bg-primary text-black font-black px-12 py-5 rounded-[2rem] transition-all flex items-center justify-center gap-3 overflow-hidden relative group/btn"
-          >
-            {loading ? (
-              <Loader2 className="w-6 h-6 animate-spin text-dark" />
-            ) : (
-              <>
-                <span className="relative z-10 italic">Analyze Trust</span>
-                <Activity size={20} className="relative z-10 group-hover/btn:rotate-12 transition-transform" />
-              </>
-            )}
-          </button>
+  return (
+    <div className="max-w-7xl mx-auto space-y-12 font-['Inter'] text-white">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/5 pb-12">
+        <div className="space-y-2">
+            <h1 className="text-4xl font-black tracking-tight uppercase italic">Audit <span className="opacity-20">Terminal</span></h1>
+            <p className="text-white/40 font-medium text-sm">Perform high-fidelity cryptographic integrity checks.</p>
+        </div>
+        <div className="flex items-center gap-4">
+            <div className="text-right">
+                <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Protocol Status</p>
+                <p className="text-xs font-bold text-emerald-500 uppercase tracking-widest">Node Synchronized</p>
+            </div>
+            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+                <ShieldCheck size={18} className="text-emerald-500" />
+            </div>
         </div>
       </div>
 
-      <AnimatePresence>
-        {result && (
-          <motion.div 
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20"
-          >
-            {/* Trust Meter (Left) */}
-            <div className="lg:col-span-5 glass-card p-12 rounded-[3.5rem] border-primary/20 flex flex-col items-center justify-center relative group overflow-hidden bg-gradient-to-b from-white/5 to-transparent">
-               <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[100px] -z-10 group-hover:bg-primary/10 transition-colors" />
-               <h3 className="text-xs font-black uppercase tracking-[0.4em] text-white/20 mb-14 w-full text-center">Identity Integrity Factor</h3>
-               
-               <div className="relative w-80 h-48 flex items-center justify-center mb-10 overflow-hidden">
-                 {/* Gauge Background */}
-                 <svg className="w-full h-full transform translate-y-8" viewBox="0 0 100 50">
-                    <path 
-                      d="M 10 50 A 40 40 0 0 1 90 50" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeWidth="8" 
-                      className="text-white/5"
-                    />
-                    <motion.path 
-                      d="M 10 50 A 40 40 0 0 1 90 50" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeWidth="8" 
-                      strokeDasharray="125.6"
-                      initial={{ strokeDashoffset: 125.6 }}
-                      animate={{ strokeDashoffset: 125.6 - (125.6 * result.analysis.score) / 100 }}
-                      transition={{ duration: 2, ease: "circOut" }}
-                      className="text-primary"
-                      strokeLinecap="round"
-                    />
-                 </svg>
-                 <div className="absolute inset-0 flex flex-col items-center justify-end pb-4">
-                    <motion.span 
-                        initial={{ scale: 0.5, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="text-8xl font-black italic tracking-tighter"
-                    >
-                      {result.analysis.score}
-                    </motion.span>
-                    <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">Block-Verified</span>
-                 </div>
-               </div>
-
-               <div className="px-10 py-4 rounded-2xl text-xs font-black tracking-[0.3em] uppercase flex items-center gap-3 border bg-primary/10 text-primary border-primary/30 shadow-2xl shadow-primary/10 italic">
-                  <UserCheck size={18} /> {result.analysis.verdict.replace('_', ' ')}
-               </div>
-            </div>
-
-            {/* Credentials Card (Right) */}
-            <div className="lg:col-span-7 glass-card p-12 rounded-[3rem] border-white/5">
-              <div className="flex items-center justify-between mb-12">
-                <h3 className="text-xs font-black uppercase tracking-[0.3em] text-white/30 italic flex items-center gap-3">
-                  <Sparkles size={16} /> Verified Certificates
-                </h3>
-                <div className="flex gap-4">
-                  <button onClick={() => setShowQR(!showQR)} className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-primary"><QrCode size={20}/></button>
-                </div>
-              </div>
-
-              {showQR && (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="mb-10 p-8 glass-card rounded-3xl border-primary/20 flex flex-col items-center"
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="lg:col-span-12">
+          <div className="glass-card p-10 rounded-xl border-white/5 bg-white/[0.01] relative overflow-hidden">
+            {!file ? (
+                <div 
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full h-80 border border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-white/[0.03] hover:border-white/20 group/uploader"
                 >
-                  <QRCodeSVG value={`https://ipfs.io/ipfs/${result.certificates[0]?.ipfsCID || '0xdemo'}`} size={160} bgColor="transparent" fgColor="#00f2fe" level="H" />
-                  <p className="mt-4 text-xs font-bold text-white/40 uppercase tracking-widest">Certificate Metadata Link</p>
-                </motion.div>
-              )}
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
+                    <div className="w-16 h-16 rounded-xl bg-white/5 flex items-center justify-center text-white/20 group-hover:text-white transition-all">
+                        <UploadCloud size={32} />
+                    </div>
+                    <div className="text-center mt-6">
+                        <h3 className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">Upload Digital Evidence</h3>
+                        <p className="text-[10px] text-white/20 uppercase tracking-widest">Binary Scanning Protocol v4.0.2</p>
+                    </div>
+                </div>
+            ) : (
+                <div className="space-y-10">
+                    <div className="flex items-center justify-between p-8 rounded-lg bg-black border border-white/5">
+                        <div className="flex items-center gap-6">
+                            <div className="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/40">
+                                <FileText size={24} />
+                            </div>
+                            <div>
+                                <h4 className="text-sm font-bold text-white uppercase tracking-widest">{file.name}</h4>
+                                <p className="text-[10px] text-white/20 font-mono tracking-widest mt-1">{(file.size / 1024).toFixed(1)} KB • Indexed for Audit</p>
+                            </div>
+                        </div>
+                        <button onClick={handleClear} className="p-3 bg-white/5 hover:bg-white/10 rounded-lg transition-all"><XCircle size={18}/></button>
+                    </div>
 
-              <div className="space-y-6">
-                {result.certificates.map((cred, i) => (
-                  <motion.div 
-                    key={i}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="flex items-center justify-between p-6 rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/30 hover:bg-white/[0.08] transition-all group"
-                  >
-                    <div className="flex items-center gap-6">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <ShieldCheck className="text-primary w-8 h-8" />
-                      </div>
-                      <div>
-                        <h4 className="font-black text-xl text-white group-hover:text-primary transition-colors italic tracking-tight">{cred.courseName}</h4>
-                        <p className="text-sm font-bold text-white/30 uppercase tracking-widest">{cred.issuer} • Issued {new Date(cred.issueDate).toLocaleDateString()}</p>
-                      </div>
+                    {localHash && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="p-6 rounded-lg bg-black border border-white/5 space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest text-emerald-500/60 font-mono italic">Calculated SHA-256 Proof</p>
+                                    <Lock size={12} className="text-emerald-500/40" />
+                                </div>
+                                <p className="text-[10px] font-mono break-all text-white/60 leading-relaxed uppercase">{localHash.substring(0,32)}...</p>
+                            </div>
+                            <div className="p-6 rounded-lg bg-emerald-500/[0.02] border border-emerald-500/10 space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <p className="text-[9px] font-bold text-emerald-500 uppercase tracking-widest">Metadata Resolution</p>
+                                    <Sparkles size={12} className="text-emerald-500/40" />
+                                </div>
+                                <p className="text-[10px] font-bold text-white uppercase tracking-widest">Awaiting local decryption...</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {!result && (
+                        <button 
+                            onClick={handleVerify} disabled={loading}
+                            className="w-full bg-white text-black font-black text-xs py-5 rounded-md hover:bg-neutral-200 transition-all flex items-center justify-center gap-4 disabled:opacity-50 uppercase tracking-[0.2em] shadow-xl"
+                        >
+                            {loading ? <Loader2 className="animate-spin" /> : <Activity size={16} />}
+                            {loading ? 'Resolving On-Chain Identity...' : 'Execute Integrity Scan'}
+                        </button>
+                    )}
+                </div>
+            )}
+          </div>
+        </div>
+
+        {/* Results Analysis */}
+        <AnimatePresence>
+            {error && (
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="lg:col-span-12 p-8 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-6">
+                    <ShieldAlert size={28} className="flex-shrink-0" />
+                    <div>
+                         <p className="text-xs font-bold uppercase tracking-widest mb-1">Protocol Rejection</p>
+                         <p className="text-sm font-medium opacity-70">{error}</p>
                     </div>
-                    <div className="flex items-center gap-4">
-                       <button className="p-3 text-white/20 hover:text-primary transition-colors"><ExternalLink size={18} /></button>
+                </motion.div>
+            )}
+            
+            {result && (
+               <motion.div 
+                 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                 className={`lg:col-span-12 p-12 rounded-xl border relative overflow-hidden ${result.authentic ? 'bg-emerald-500/[0.02] border-emerald-500/30' : 'bg-red-500/[0.02] border-red-500/30'}`}
+               >
+                 <div className="flex flex-col lg:flex-row items-center gap-12 relative z-10">
+                    <div className={`w-32 h-32 flex-shrink-0 rounded-xl flex items-center justify-center bg-black border border-white/5 shadow-2xl`}>
+                        {result.authentic ? (
+                            <ShieldCheck className="w-16 h-16 text-emerald-500" />
+                        ) : (
+                            <ShieldAlert className="w-16 h-16 text-red-500" />
+                        )}
                     </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+                    <div className="flex-1 space-y-6 text-center lg:text-left">
+                        <div className="space-y-1">
+                            <p className="text-[10px] font-bold uppercase text-white/20 tracking-[0.4em]">Audit Verdict</p>
+                            <h3 className={`text-4xl font-black italic tracking-tight uppercase leading-none ${result.authentic ? 'text-white' : 'text-red-500'}`}>
+                                {result.verdict.replace(/_/g, ' ')}
+                            </h3>
+                        </div>
+                        <p className="text-white/40 font-medium text-sm leading-relaxed max-w-2xl">{result.message}</p>
+                        
+                        {result.authentic && (
+                            <div className="pt-8 grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-white/5">
+                                <div className="space-y-1">
+                                    <p className="text-[9px] text-white/20 uppercase tracking-[0.2em] font-bold">Anchored Identity</p>
+                                    <p className="text-sm font-bold uppercase tracking-tight">{result.studentName}</p>
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[9px] text-white/20 uppercase tracking-[0.2em] font-bold">Network Issuer</p>
+                                    <p className="text-sm font-bold uppercase tracking-tight">{result.issuer?.substring(0,16)}...</p>
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[9px] text-white/20 uppercase tracking-[0.2em] font-bold">Course Ref</p>
+                                    <p className="text-sm font-bold uppercase tracking-tight text-white">{result.courseName}</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                 </div>
+               </motion.div>
+            )}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

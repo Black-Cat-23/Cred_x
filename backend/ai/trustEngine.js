@@ -1,80 +1,122 @@
 /**
- * AI Trust Scoring Engine
- * Analyzes credentials to detect fraud patterns and calculate a dynamic trust score (0-100).
+ * AI Trust Scoring Engine v2
+ * Produces a detailed score breakdown per trust dimension — no static data.
  */
 
-class TrustEngine {
-  constructor() {
-    this.issuerReputation = {
-      "0xIssuerAlpha": 90,
-      "0xIssuerBeta": 85,
-    };
-  }
+const KNOWN_ISSUERS = {
+  'VeriCertX Academy':    95,
+  'Polygon Labs':         98,
+  'MIT OpenCourseWare':   99,
+  'Coursera':             88,
+  'Udacity':              82,
+  'HackTheChain':         90,
+  'TrustChainX Authority':97,
+};
 
+class TrustEngine {
   /**
-   * Calculate trust score for a wallet
-   * @param {Array} credentials List of credentials for the user
-   * @param {string} walletAddress The user's wallet address
+   * Calculate a full, multi-dimensional trust analysis for a wallet's credentials.
+   * @param {Array}  credentials  List of credential objects from the blockchain.
+   * @param {string} walletAddress
+   * @returns {Object} Full analysis with score, verdict, breakdown, and flags.
    */
   calculateScore(credentials, walletAddress) {
-    if (!credentials || credentials.length === 0) return { score: 10, verdict: 'NEW_USER', flags: [] };
+    if (!credentials || credentials.length === 0) {
+      return {
+        score: 0,
+        verdict: 'NEW_IDENTITY',
+        breakdown: {
+          issuerReputation:     { score: 0, weight: 0.30, label: 'Issuer Reputation' },
+          hashIntegrity:        { score: 0, weight: 0.35, label: 'On-Chain Hash Integrity' },
+          temporalConsistency:  { score: 0, weight: 0.20, label: 'Temporal Consistency' },
+          credentialDiversity:  { score: 0, weight: 0.15, label: 'Credential Diversity' },
+        },
+        flags: ['NO_CREDENTIALS_ON_CHAIN'],
+        credentialCount: 0,
+        analysedAt: new Date().toISOString(),
+      };
+    }
 
-    let score = 50; // Starting baseline
     const flags = [];
+    const now   = Date.now();
 
-    // 1. Issuer Credibility (30%)
-    let issuerWeight = 0;
-    credentials.forEach(c => {
-      const rep = this.issuerReputation[c.issuer] || 50;
-      issuerWeight += rep;
+    // ── 1. Issuer Reputation (30%) ───────────────────────────────
+    const issuerScores = credentials.map(c => {
+      const repKey = Object.keys(KNOWN_ISSUERS).find(k =>
+        (c.courseName || '').toLowerCase().includes(k.toLowerCase()) ||
+        (c.issuer     || '').toLowerCase().includes(k.toLowerCase())
+      );
+      return repKey ? KNOWN_ISSUERS[repKey] : 60; // Unknown issuers get 60 (neutral)
     });
-    const avgIssuerRep = issuerWeight / credentials.length;
-    score += (avgIssuerRep - 50) * 0.6; // Adjust score based on issuer rep
+    const avgIssuerRep = issuerScores.reduce((a, b) => a + b, 0) / issuerScores.length;
 
-    // 2. Anomaly Detection: Duplicate Certificates
-    const uniqueCIDs = new Set(credentials.map(c => c.ipfsCID));
+    // ── 2. Hash Integrity (35%) ──────────────────────────────────
+    // All credentials that came from the blockchain already have a verified hash.
+    // A credential without a documentHash is suspicious.
+    const withHash    = credentials.filter(c => c.documentHash && c.documentHash.length === 64).length;
+    const hashScore   = Math.round((withHash / credentials.length) * 100);
+    if (hashScore < 100) {
+      flags.push('SOME_CREDENTIALS_LACK_HASH_VERIFICATION');
+    }
+
+    // ── 3. Temporal Consistency (20%) ────────────────────────────
+    const timestamps   = credentials
+      .map(c => c.issuedAt ? (typeof c.issuedAt === 'string' ? new Date(c.issuedAt).getTime() : c.issuedAt * 1000) : 0)
+      .filter(t => t > 0)
+      .sort((a, b) => a - b);
+
+    let temporalScore = 85; // Default good
+    if (timestamps.length > 1) {
+      const minGap        = timestamps[1] - timestamps[0]; // gap between first two certs
+      const futureDates   = timestamps.filter(t => t > now + 86400000); // > 1 day in future
+      if (futureDates.length > 0) {
+        temporalScore -= 40;
+        flags.push('FUTURE_DATED_CREDENTIALS_DETECTED');
+      }
+      if (credentials.length > 5 && minGap < 3600000) { // 5+ certs in under 1 hour gap
+        temporalScore -= 30;
+        flags.push('SUSPICIOUS_RAPID_ISSUANCE');
+      }
+    }
+    temporalScore = Math.max(0, Math.min(100, temporalScore));
+
+    // ── 4. Credential Diversity (15%) ────────────────────────────
+    const types         = new Set(credentials.map(c => c.credentialType || 'Unknown'));
+    const issuers       = new Set(credentials.map(c => c.issuer));
+    const uniqueCIDs    = new Set(credentials.map(c => c.ipfsCID));
     if (uniqueCIDs.size < credentials.length) {
-      score -= 30;
-      flags.push('DUPLICATE_CERTIFICATES_DETECTED');
+      flags.push('DUPLICATE_IPFS_CIDS_DETECTED');
     }
+    const diversityScore = Math.min(100, (types.size * 20) + (issuers.size * 15) + Math.min(credentials.length, 5) * 5);
 
-    // 3. Anomaly Detection: Unrealistic Timelines
-    // If user got 10 certificates in 1 day from different issuers
-    const timestamps = credentials.map(c => new Date(c.issueDate).getTime());
-    const minTime = Math.min(...timestamps);
-    const maxTime = Math.max(...timestamps);
-    if (credentials.length > 5 && (maxTime - minTime) < (24 * 60 * 60 * 1000)) {
-      score -= 40;
-      flags.push('UNREALISTIC_ISSUANCE_TIMELINE');
-    }
+    // ── Weighted Final Score ──────────────────────────────────────
+    const finalScore = Math.round(
+      avgIssuerRep    * 0.30 +
+      hashScore       * 0.35 +
+      temporalScore   * 0.20 +
+      diversityScore  * 0.15
+    );
 
-    // 4. Activity Consistency
-    if (credentials.length > 10) score += 10;
-    
-    // Bounds check
-    score = Math.max(0, Math.min(100, Math.round(score)));
-
+    // ── Verdict ───────────────────────────────────────────────────
     let verdict = 'TRUSTED';
-    if (score > 85) verdict = 'HIGHLY_TRUSTED';
-    else if (score < 40) verdict = 'SUSPICIOUS';
-    else if (score < 20) verdict = 'HIGH_RISK';
+    if      (finalScore >= 90) verdict = 'HIGHLY_TRUSTED';
+    else if (finalScore >= 70) verdict = 'TRUSTED';
+    else if (finalScore >= 50) verdict = 'NEUTRAL';
+    else if (finalScore >= 30) verdict = 'SUSPICIOUS';
+    else                       verdict = 'HIGH_RISK';
 
     return {
-      score,
+      score:   finalScore,
       verdict,
+      breakdown: {
+        issuerReputation:    { score: Math.round(avgIssuerRep),  weight: 0.30, label: 'Issuer Reputation'       },
+        hashIntegrity:       { score: hashScore,                 weight: 0.35, label: 'On-Chain Hash Integrity'  },
+        temporalConsistency: { score: temporalScore,             weight: 0.20, label: 'Temporal Consistency'     },
+        credentialDiversity: { score: diversityScore,            weight: 0.15, label: 'Credential Diversity'     },
+      },
       flags,
-      historyLength: credentials.length
-    };
-  }
-
-  detectFraud(credentialData) {
-    const findings = [];
-    if (credentialData.AI_trust_score < 30) findings.push("Low historical trust score for issuer/recipient combination");
-    if (credentialData.anomaly_flag) findings.push("Structural metadata anomaly detected");
-    
-    return {
-      isSuspicious: findings.length > 0,
-      findings
+      credentialCount: credentials.length,
+      analysedAt:      new Date().toISOString(),
     };
   }
 }

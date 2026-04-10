@@ -1,190 +1,221 @@
 import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { Award, Clock, ChevronRight, Share2, Download, Filter, MapPin, ShieldCheck, Activity, Sparkles, Zap } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Award, Clock, ChevronRight, Share2, Download, Filter, MapPin, ShieldCheck, Activity, Sparkles, Zap, Loader2, Search, XCircle, Lock, User, Globe, BarChart3 } from 'lucide-react'
 import axios from 'axios'
 import { QRCodeSVG } from 'qrcode.react'
 
 const UserDashboard = () => {
   const [data, setData] = useState(null)
-  const [viewingAddress, setViewingAddress] = useState('0xdemo')
   const [searchQuery, setSearchQuery] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   
   const fetchData = async (addr) => {
+      if (!addr) return
       setLoading(true)
+      setError('')
       try {
         const res = await axios.get(`http://localhost:5000/api/certificates/${addr}`)
         setData(res.data)
       } catch (e) {
-        setData({
-          wallet: addr,
-          analysis: { score: 95, verdict: 'HIGHLY_TRUSTED' },
-          certificates: [
-            { id: 1, courseName: 'Solidity Master Engineer', issuer: 'VeriCertX Academy', issueDate: '2025-02-12', category: 'Degree', ipfsCID: 'QmSample1' },
-            { id: 2, courseName: 'AI Security Research', issuer: 'OpenAI Labs', issueDate: '2024-11-20', category: 'Achievement', ipfsCID: 'QmSample2' },
-          ]
-        })
+        setError(e.response?.data?.error || 'Failed to sync with trust network.')
+        setData(null)
       }
       setLoading(false)
   }
 
-  useEffect(() => {
-    fetchData(viewingAddress)
-  }, [viewingAddress])
-
-  if (!data) return (
-    <div className="h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-6">
-            <Loader2 className="w-12 h-12 text-primary animate-spin" />
-            <span className="text-primary font-black italic tracking-widest animate-pulse uppercase">Syncing VeriCert Nodes...</span>
-        </div>
-    </div>
-  )
-
-  return (
-    <div className="pt-20 space-y-16 pb-24">
-      {/* Elite User Header */}
-      <div className="flex flex-col md:flex-row items-center gap-12 glass-card p-12 md:p-16 rounded-[4rem] border-white/10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 blur-[150px] -z-10 group-hover:bg-primary/10 transition-all duration-700" />
-        
-        <div className="relative">
-          <div className="w-48 h-48 rounded-[3rem] overflow-hidden border-8 border-white/5 p-2 group-hover:border-primary/20 transition-all duration-500 transform group-hover:rotate-6">
-            <img src={`https://api.dicebear.com/7.x/shapes/svg?seed=${data.wallet || data.address}`} alt="Avatar" className="w-full h-full object-cover rounded-[2.5rem] bg-gradient-to-br from-primary to-accent" />
-          </div>
-          <motion.div 
-            animate={{ scale: [1, 1.2, 1], rotate: [0, 10, 0] }}
-            transition={{ repeat: Infinity, duration: 3 }}
-            className="absolute -bottom-4 -right-4 bg-primary p-4 rounded-3xl shadow-[0_0_30px_rgba(0,242,254,0.5)] border-4 border-dark"
-          >
-            <ShieldCheck size={28} className="text-dark" />
-          </motion.div>
-        </div>
-
-        <div className="flex-1 text-center md:text-left space-y-6">
-          <div className="space-y-2">
-            <div className="flex items-center justify-center md:justify-start gap-4">
-              <h1 className="text-6xl font-black italic tracking-tighter">Cert <span className="text-primary">Vault</span></h1>
-              <Zap className="text-yellow-400 fill-yellow-400 animate-pulse" size={32} />
+  if (!data && !loading && !error) {
+     return (
+        <div className="min-h-[70vh] flex flex-col items-center justify-center pt-20 px-8">
+            <div className="text-center space-y-4 mb-12">
+                <h1 className="text-5xl md:text-7xl font-black italic tracking-tighter uppercase">Audit <span className="opacity-20">Identity</span></h1>
+                <p className="text-white/40 font-medium text-lg">Resolve wallet indices to verify cryptographic trust profiles.</p>
             </div>
-            <div className="flex items-center gap-4 bg-white/5 p-2 px-4 rounded-2xl border border-white/10 w-fit">
+            <div className="glass-card p-2 rounded-xl flex items-center w-full max-w-2xl border-white/10 bg-white/[0.01] hover:border-white/20 transition-all focus-within:border-white shadow-2xl">
+                <Search className="text-white/20 w-5 h-5 mx-6" />
                 <input 
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Identity..."
-                    className="bg-transparent border-none outline-none text-white/60 font-mono text-sm tracking-widest uppercase w-64"
+                    placeholder="ENTER WALLET ADDRESS (0x...)"
+                    className="bg-transparent border-none outline-none flex-1 py-5 text-sm font-mono text-white/80 placeholder:text-white/10 uppercase tracking-widest"
+                    onKeyDown={(e) => e.key === 'Enter' && fetchData(searchQuery)}
                 />
                 <button 
-                   onClick={() => searchQuery && setViewingAddress(searchQuery)}
-                   className="p-2 px-4 bg-primary text-dark rounded-xl font-black text-xs uppercase hover:bg-white transition-colors"
-                >Audit</button>
+                    onClick={() => fetchData(searchQuery)}
+                    className="bg-white text-black font-black px-10 py-4 rounded-lg uppercase tracking-widest text-[10px] hover:bg-neutral-200 transition-all m-1"
+                >Execute Scan</button>
             </div>
-          </div>
-          
-          <div className="flex flex-wrap justify-center md:justify-start gap-6">
-            <div className="flex items-center gap-3 text-primary text-sm font-black bg-primary/10 border border-primary/20 px-6 py-3 rounded-2xl uppercase tracking-[0.2em]">
-              <Sparkles size={18}/> Trust Coefficient: {data.analysis.score}
-            </div>
-            <div className="flex items-center gap-3 text-white/60 text-sm font-bold bg-white/5 px-6 py-3 rounded-2xl uppercase tracking-widest backdrop-blur-md">
-              <ShieldCheck size={18} className="text-primary"/> Verified TrustNode
-            </div>
-          </div>
         </div>
+     )
+  }
 
-        <div className="flex flex-col gap-4">
-          <button className="px-8 py-5 rounded-[2rem] bg-white text-dark font-black hover:bg-primary hover:text-dark transition-all flex items-center gap-3 uppercase text-sm tracking-widest shadow-xl shadow-white/5"><Share2 size={20}/> Share Protocol</button>
+  return (
+    <div className="space-y-12 pb-24 font-['Inter'] text-white">
+      
+      {/* Search Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 border-b border-white/5 pb-12">
+        <div className="space-y-1">
+            <h2 className="text-[10px] font-bold text-white/20 uppercase tracking-[0.4em]">Intelligence Report</h2>
+            <div className="flex items-center gap-4">
+                <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                    <ShieldCheck size={16} />
+                </div>
+                <h3 className="text-2xl font-black tracking-tight uppercase italic">{data?.wallet ? `${data.wallet.substring(0,8)}...${data.wallet.substring(data.wallet.length-6)}` : 'IDENTITY_UNRESOLVED'}</h3>
+            </div>
+        </div>
+        <div className="glass-card p-1 rounded-lg flex items-center border-white/5 bg-white/[0.02] w-full max-w-md">
+             <input 
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Audit identity..."
+                className="bg-transparent border-none outline-none flex-1 px-5 text-[10px] font-bold uppercase tracking-widest text-white/40 placeholder:text-white/10"
+                onKeyDown={(e) => e.key === 'Enter' && fetchData(searchQuery)}
+             />
+             <button onClick={() => fetchData(searchQuery)} className="p-3 bg-white/5 hover:bg-white text-white/20 hover:text-black rounded-md transition-all"><Search size={14}/></button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-8 space-y-10">
-          <div className="flex items-center justify-between">
-            <h2 className="text-4xl font-black italic flex items-center gap-4 tracking-tighter">
-              <Award className="text-primary w-12 h-12" /> Trust <span className="text-primary">Inventory</span>
-            </h2>
-            <div className="h-[2px] flex-1 mx-8 bg-gradient-to-r from-primary/30 via-accent/10 to-transparent" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            {data.certificates.length > 0 ? (
-              data.certificates.map((cred, i) => (
-                <motion.div 
-                  key={cred.id || i}
-                  whileHover={{ y: -10, rotateX: 5, rotateY: -5, scale: 1.02 }}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1, type: 'spring' }}
-                  className="group relative rounded-[3.5rem] overflow-hidden bg-gradient-to-br from-white/[0.05] to-transparent border border-white/5 hover:border-primary/40 p-10 h-[500px] flex flex-col justify-between transition-all duration-500 shadow-2xl hover:shadow-primary/5 cursor-pointer perspective-1000"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  
-                  <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:opacity-100 transition-all duration-700 group-hover:rotate-12">
-                      <QRCodeSVG 
-                          value={`https://ipfs.io/ipfs/${cred.ipfsCID}`} 
-                          size={100} 
-                          bgColor="transparent" 
-                          fgColor="#00f2fe" 
-                      />
-                  </div>
-  
-                  <div className="space-y-8 relative z-10">
-                      <div className="flex items-center gap-3">
-                          <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                          <span className="inline-block text-[10px] font-black uppercase tracking-[0.4em] text-primary">Live SBT Instance</span>
-                      </div>
-                      <h3 className="text-5xl font-black leading-none group-hover:text-primary transition-colors tracking-tighter italic">{cred.courseName}</h3>
-                  </div>
-  
-                  <div className="space-y-6 relative z-10 pt-10 border-t border-white/5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 text-green-400 font-black text-[10px] uppercase tracking-widest bg-green-400/10 px-4 py-2 rounded-full">
-                            <ShieldCheck size={14} /> Immutable On-Chain
-                        </div>
-                        <button className="p-3 rounded-2xl bg-white/5 hover:bg-primary hover:text-dark transition-all"><Download size={18}/></button>
-                      </div>
-                      <div className="space-y-2">
-                          <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">Authority: {cred.issuer}</p>
-                          <p className="text-[10px] text-white/40 font-mono italic">Block Timestamp: {new Date(cred.issueDate).toLocaleDateString()}</p>
-                      </div>
-                  </div>
-                </motion.div>
-              ))
-            ) : (
-              <div className="col-span-1 md:col-span-2 glass-card p-24 rounded-[4rem] border-dashed border-white/10 flex flex-col items-center justify-center text-center opacity-30">
-                 <Award className="w-20 h-20 text-white/20 mb-8 animate-bounce" />
-                 <h3 className="text-3xl font-black italic mb-3 tracking-tighter">Zero Trust Units Found</h3>
-                 <p className="text-white/40 max-w-sm text-lg font-medium leading-relaxed">Issue a certificate via the Authority Port to generate an on-chain identity index for this wallet.</p>
-              </div>
-            )}
-          </div>
+      {loading && (
+        <div className="py-40 flex flex-col items-center gap-6">
+            <Loader2 className="w-12 h-12 text-white/20 animate-spin" />
+            <span className="text-white/20 font-bold uppercase tracking-[0.4em] text-[10px]">Syncing Trust Database...</span>
         </div>
+      )}
 
-        <div className="lg:col-span-4 space-y-10">
-          <h2 className="text-3xl font-black italic flex items-center gap-4">
-            <Clock className="text-accent w-10 h-10" /> Activity <span className="text-accent">Log</span>
-          </h2>
-          
-          <div className="glass-card p-10 rounded-[3.5rem] border-white/10 space-y-12 relative overflow-hidden">
-            <div className="absolute left-[3.4rem] top-24 bottom-24 w-[2px] bg-gradient-to-b from-primary via-accent to-transparent opacity-20" />
+      {error && (
+         <div className="py-20 text-center space-y-4">
+            <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto text-red-500">
+                <XCircle size={32} />
+            </div>
+            <p className="text-red-500 font-bold text-xs uppercase tracking-widest">{error}</p>
+         </div>
+      )}
+
+      {!loading && data && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             
-            {data.certificates.map((cred, i) => (
-              <div key={i} className="flex gap-8 relative group">
-                <div className="w-12 h-12 rounded-2xl bg-dark border-2 border-white/10 flex items-center justify-center z-10 group-hover:border-primary transition-all duration-500">
-                    <Zap className="text-white/20 group-hover:text-primary transition-colors" size={20} />
+            {/* Identity Profile */}
+            <div className="lg:col-span-4 space-y-8">
+                <div className="glass-card p-10 rounded-xl border-white/5 bg-white/[0.01] space-y-10 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/[0.02] blur-3xl -z-10" />
+                    <div className="flex flex-col items-center text-center space-y-6">
+                        <div className="w-32 h-32 rounded-xl border border-white/10 p-1 bg-black shadow-2xl">
+                            <img src={`https://api.dicebear.com/7.x/shapes/svg?seed=${data.wallet}`} alt="Avatar" className="w-full h-full object-cover rounded-lg bg-white/[0.05]" />
+                        </div>
+                        <div className="space-y-2">
+                            <h4 className="text-xl font-bold tracking-tight uppercase">Network Node</h4>
+                            <p className="text-[10px] font-mono text-white/20 break-all">{data.wallet}</p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-6 pt-6 border-t border-white/5">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Trust Integrity</span>
+                            <span className="text-sm font-bold text-emerald-500">{(data.analysis?.score || 0).toFixed(1)}%</span>
+                        </div>
+                        <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                            <motion.div initial={{ width: 0 }} animate={{ width: `${data.analysis?.score || 0}%` }} className="h-full bg-emerald-500" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="p-4 rounded-lg bg-white/[0.02] border border-white/5">
+                                <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest mb-1">Status</p>
+                                <p className="text-[10px] font-bold text-white uppercase">{data.analysis?.verdict?.replace(/_/g, ' ') || 'UNVERIFIED'}</p>
+                            </div>
+                            <div className="p-4 rounded-lg bg-white/[0.02] border border-white/5">
+                                <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest mb-1">Assets</p>
+                                <p className="text-[10px] font-bold text-white uppercase">{data.certificates?.length || 0} Records</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div className="flex-1 space-y-1">
-                  <span className="text-[10px] font-black text-primary/40 uppercase tracking-widest">Minted in {new Date(cred.issueDate).getFullYear()}</span>
-                  <h4 className="font-black text-xl italic group-hover:text-primary transition-all tracking-tight leading-tight">{cred.courseName}</h4>
+
+                <div className="glass-card p-10 rounded-xl border-white/5 bg-white/[0.01] space-y-6">
+                    <h4 className="text-[10px] font-bold text-white/20 uppercase tracking-widest flex items-center gap-3">
+                        <Zap size={14} className="text-emerald-500" /> Analysis Signals
+                    </h4>
+                    <div className="space-y-4">
+                        {data.analysis?.flags?.length > 0 ? (
+                           data.analysis.flags.map((flag, i) => (
+                               <div key={i} className="flex gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/5 group">
+                                   <div className="w-1.5 h-1.5 rounded-full bg-white/20 mt-1.5 group-hover:bg-emerald-500 transition-colors" />
+                                   <p className="text-[10px] font-bold text-white/40 leading-tight uppercase tracking-wider">{flag}</p>
+                               </div>
+                           ))
+                        ) : (
+                           <p className="text-[10px] text-white/10 font-bold uppercase tracking-widest text-center py-4">No risk flags detected</p>
+                        )}
+                    </div>
                 </div>
-              </div>
-            ))}
-          </div>
+            </div>
+
+            {/* Content Lattice */}
+            <div className="lg:col-span-8 space-y-8">
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-xs font-bold text-white/20 uppercase tracking-[0.4em] flex items-center gap-4">
+                        <BarChart3 size={14} /> Cryptographic Proofs
+                    </h3>
+                    <span className="text-[10px] font-bold text-white/20 uppercase">Syncing Local Node...</span>
+                </div>
+
+                <div className="space-y-6">
+                    {data.certificates?.length > 0 ? (
+                    data.certificates.map((cred, i) => (
+                        <motion.div 
+                        key={cred.tokenId || i}
+                        initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.1 }}
+                        className="glass-card p-8 rounded-xl border-white/5 bg-white/[0.01] flex flex-col md:flex-row gap-8 items-center"
+                        >
+                            <div className="w-32 h-32 shrink-0 bg-black rounded-lg border border-white/5 flex items-center justify-center p-2">
+                                {cred.ipfsCID ? (
+                                    <QRCodeSVG value={`https://ipfs.io/ipfs/${cred.ipfsCID}`} size={100} bgColor="transparent" fgColor="#FFFFFF" level="H" />
+                                ) : (   
+                                    <Lock className="text-white/10" size={32} />
+                                )}
+                            </div>
+                            
+                            <div className="flex-1 space-y-6">
+                                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                                    <div className="space-y-1">
+                                        <h4 className="text-xl font-bold tracking-tight uppercase italic">{cred.courseName}</h4>
+                                        <div className="flex items-center gap-4">
+                                            <span className="text-[9px] font-bold text-white/20 uppercase tracking-widest">Authority: {cred.issuer?.substring(0,16)}...</span>
+                                            <span className="text-[9px] font-bold text-emerald-500 uppercase tracking-widest">#{cred.tokenId?.toString()?.padStart(4, '0')}</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <button className="p-3 bg-white/5 hover:bg-white text-white/20 hover:text-black rounded-lg transition-all" title="View Proof">
+                                            <Globe size={14} />
+                                        </button>
+                                        <button className="p-3 bg-white/5 hover:bg-white text-white/20 hover:text-black rounded-lg transition-all" title="Share Artifact">
+                                            <Share2 size={14} />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-6 pt-6 border-t border-white/5">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-1 h-1 rounded-full bg-emerald-500" />
+                                        <span className="text-[9px] font-bold text-white/40 uppercase tracking-[0.2em]">Verified Secure</span>
+                                    </div>
+                                    <span className="text-[9px] font-medium text-white/20 uppercase tracking-widest">Timestamp: {new Date(cred.issuedAt * 1000).toLocaleDateString()}</span>
+                                </div>
+                            </div>
+                        </motion.div>
+                    ))
+                    ) : (
+                    <div className="p-32 rounded-xl border border-dashed border-white/5 bg-white/[0.01] flex flex-col items-center justify-center text-center">
+                        <Activity className="text-white/10 mb-6" size={48} />
+                        <h4 className="text-xs font-bold text-white/20 uppercase tracking-widest">No matching proofs found</h4>
+                    </div>
+                    )}
+                </div>
+            </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
-
-const Loader2 = ({className, size}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
 
 export default UserDashboard
