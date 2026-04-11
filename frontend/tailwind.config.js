@@ -6,14 +6,24 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        primary: "#00f2fe",
-        secondary: "#4facfe",
-        dark: "#0a0b10",
-        accent: "#7000ff",
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
-      backgroundImage: {
-        'glass-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05))',
+      colors: {
+        accent: '#6366f1',
+        'accent-light': '#818cf8',
+        surface: {
+          DEFAULT: 'rgba(255,255,255,0.03)',
+          hover: 'rgba(255,255,255,0.06)',
+          border: 'rgba(255,255,255,0.08)',
+        },
+        success: '#10b981',
+        danger: '#ef4444',
+      },
+      borderRadius: {
+        '2xl': '1rem',
+        '3xl': '1.5rem',
       }
     },
   },

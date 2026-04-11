@@ -1,109 +1,164 @@
-import React from 'react'
-import { motion } from 'framer-motion'
-import { Shield, Zap, Lock, Globe, Sparkles, ChevronRight, Activity, ArrowRight } from 'lucide-react'
-import TrustGlobe from './TrustGlobe'
+import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Shield, ChevronRight, Database, Globe, Cpu, ArrowRight, Search, PlusCircle, LayoutDashboard } from 'lucide-react'
 
-const LandingHero = ({ onEnter }) => {
+const LandingHero = ({ onNavigate }) => {
+
+  const [showArch, setShowArch] = useState(false)
+
+  const features = [
+    {
+      icon: Search,
+      title: 'Verify Credentials',
+      desc: 'Upload any document to instantly verify its authenticity against the blockchain ledger.',
+      action: 'verifier',
+      cta: 'Start Audit'
+    },
+    {
+      icon: PlusCircle,
+      title: 'Issue Credentials',
+      desc: 'Anchor new credentials on-chain with SHA-256 hashing and IPFS pinning.',
+      action: 'admin',
+      cta: 'Issue Now'
+    },
+    {
+      icon: LayoutDashboard,
+      title: 'Trust Profiles',
+      desc: 'Search any wallet to view their credential portfolio and AI trust analysis.',
+      action: 'dashboard',
+      cta: 'View Profiles'
+    },
+  ]
+
+  const archSteps = [
+    { icon: Database, title: 'Evidence Ingestion', desc: 'SHA-256 hash computed. File pinned to IPFS via Pinata. Metadata embedded into PDF.' },
+    { icon: Cpu, title: 'AI Trust Analysis', desc: 'Multi-dimensional scoring: issuer reputation, hash integrity, temporal consistency, Sybil resistance.' },
+    { icon: Globe, title: 'On-Chain Finality', desc: 'Soulbound Token (ERC-721) minted on Polygon. Immutable, non-transferable proof of credential.' },
+  ]
+
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden font-['Inter'] bg-[#020202]">
-      {/* 3D Centerpiece */}
-      <TrustGlobe />
-
-      {/* Grid Overlay */}
-      <div className="absolute inset-0 opacity-[0.05] pointer-events-none" 
-           style={{ backgroundImage: 'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
-
-      <div className="max-w-7xl mx-auto px-10 relative z-10 text-center space-y-12">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-3xl mb-4 group cursor-pointer hover:border-accent/40 transition-all duration-500"
-        >
-          <div className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_15px_var(--accent)]" />
-          <span className="text-[10px] uppercase font-black tracking-[0.3em] text-white/50 group-hover:text-white transition-colors">Protocol v4.0.2 • Mainnet Active</span>
-        </motion.div>
-
+    <div className="relative pt-28 pb-20">
+      {/* Hero */}
+      <div className="text-center max-w-4xl mx-auto relative z-10 space-y-8">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="space-y-4"
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="text-7xl md:text-[9rem] font-black tracking-tighter leading-[0.8] text-white uppercase italic">
-            ELITE <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-accent-alt to-accent bg-[length:200%_auto] animate-gradient-x">CREDENTIAL</span> <br />
-            <span className="text-white/10">INTELLIGENCE</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06] mb-8">
+            <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-300">
+              Decentralized Credential Intelligence
+            </span>
+          </div>
+
+          <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-[-0.03em] leading-[0.95] mb-6">
+            <span className="bg-clip-text text-transparent bg-gradient-to-b from-white to-white/50">
+              Autonomous
+            </span>
+            <br />
+            <span className="text-indigo-400">Verifiable Trust.</span>
           </h1>
-          <p className="text-lg md:text-xl text-white/40 max-w-3xl mx-auto font-medium leading-relaxed tracking-wide mt-8">
-            The global standard for decentralized integrity. 
-            TrustChainX synthesizes binary proofs into immutable ledger evidence, 
-            eliminating forgery with zero-latency resolution.
+          
+          <p className="text-lg md:text-xl text-white/40 max-w-2xl mx-auto leading-relaxed font-medium">
+            CredX combines cryptographic proof with AI-driven intelligence to eliminate credential fraud — establishing a global standard for institutional integrity.
           </p>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-          className="flex flex-col md:flex-row items-center justify-center gap-8 pt-8"
-        >
-          <button
-            onClick={onEnter}
-            className="group relative px-12 py-5 bg-white text-black font-black uppercase tracking-[0.4em] text-[12px] rounded-sm overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-[0_0_40px_rgba(255,255,255,0.1)]"
-          >
-            <div className="absolute inset-0 bg-accent translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-            <span className="relative z-10 group-hover:text-white transition-colors flex items-center gap-4">
-              Initialize Audit <ArrowRight size={16} />
-            </span>
-          </button>
-          
-          <button
-            className="group px-10 py-5 rounded-sm border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] text-[12px] font-black uppercase tracking-[0.4em] transition-all flex items-center gap-4"
-          >
-            Access Core Docs <ChevronRight size={16} className="text-accent group-hover:translate-x-1 transition-transform" />
-          </button>
-        </motion.div>
-
-        {/* Global Network Pulse */}
+        {/* CTA Buttons */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.8, duration: 1 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-24 max-w-5xl mx-auto"
+          transition={{ delay: 0.5 }}
+          className="flex flex-wrap items-center justify-center gap-4 pt-6"
         >
-          {[
-            { label: 'Network Latency', value: '42ms', trend: 'OPTIMAL' },
-            { label: 'Nodes Active', value: '1,402', trend: '+12% H' },
-            { label: 'Evidence Vault', value: '8.4PB', trend: 'SECURED' },
-            { label: 'Security Tier', value: 'Level 5', trend: 'SHA-256' }
-          ].map((stat, i) => (
-            <div key={i} className="glass-card p-6 rounded-lg text-left border-white/[0.03] bg-white/[0.01] group hover:bg-white/[0.03] transition-all duration-700">
-                <div className="flex items-center justify-between mb-2">
-                    <p className="text-[9px] font-black text-white/20 uppercase tracking-[0.2em] group-hover:text-white/40">{stat.label}</p>
-                    <div className="w-1 h-1 rounded-full bg-accent group-hover:scale-[3] transition-transform duration-500" />
-                </div>
-                <div className="flex items-baseline gap-3">
-                    <span className="text-xl font-bold tracking-tight text-white/80 group-hover:text-white">{stat.value}</span>
-                    <span className="text-[8px] font-black text-accent-alt uppercase tracking-widest">{stat.trend}</span>
-                </div>
-            </div>
-          ))}
+          <button 
+            onClick={() => onNavigate('verifier')}
+            className="btn btn-primary px-8 py-3.5 text-sm group"
+            id="hero-cta-verify"
+          >
+            Start Verification <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+          </button>
+          <button 
+            onClick={() => setShowArch(!showArch)}
+            className="btn btn-outline px-8 py-3.5 text-sm"
+            id="hero-cta-arch"
+          >
+            {showArch ? 'Hide Architecture' : 'How It Works'}
+          </button>
         </motion.div>
       </div>
-      
-      {/* Scroll Indicator */}
+
+      {/* Architecture Expandable */}
+      <AnimatePresence>
+        {showArch && (
+          <motion.div 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="max-w-5xl mx-auto mt-20 overflow-hidden"
+          >
+            <div className="card p-10 relative z-10">
+              <div className="text-center mb-12">
+                <span className="section-label">How It Works</span>
+                <h3 className="text-2xl font-bold tracking-tight mt-2">The Trust Pipeline</h3>
+                <p className="text-white/30 mt-2 max-w-lg mx-auto">
+                  A three-stage cryptographic validation engine.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {archSteps.map((step, i) => {
+                  const Icon = step.icon
+                  return (
+                    <div key={i} className="text-center space-y-4 p-6 rounded-xl hover:bg-white/[0.02] transition-colors">
+                      <div className="flex items-center justify-center gap-3 mb-2">
+                        <span className="text-xs font-mono text-white/15 font-bold">{String(i + 1).padStart(2, '0')}</span>
+                        <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/15 flex items-center justify-center text-indigo-400">
+                          <Icon size={22} />
+                        </div>
+                      </div>
+                      <h4 className="font-semibold text-lg">{step.title}</h4>
+                      <p className="text-sm text-white/30 leading-relaxed">{step.desc}</p>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Feature Cards */}
       <motion.div 
-        animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 2 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-20"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7, duration: 0.6 }}
+        className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-28 relative z-10"
       >
-        <span className="text-[8px] font-black uppercase tracking-[0.5em]">System Scroll</span>
-        <div className="w-[1px] h-12 bg-gradient-to-b from-accent to-transparent" />
+        {features.map((feat, i) => {
+          const Icon = feat.icon
+          return (
+            <button
+              key={i}
+              id={`feature-card-${feat.action}`}
+              onClick={() => onNavigate(feat.action)}
+              className="card p-8 text-left group cursor-pointer hover:border-indigo-500/20"
+            >
+              <div className="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/15 flex items-center justify-center text-indigo-400 mb-5 group-hover:bg-indigo-500/15 transition-colors">
+                <Icon size={18} />
+              </div>
+              <h3 className="text-lg font-semibold mb-2 group-hover:text-indigo-400 transition-colors">{feat.title}</h3>
+              <p className="text-sm text-white/30 leading-relaxed mb-6">{feat.desc}</p>
+              <div className="flex items-center gap-2 text-xs font-semibold text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                {feat.cta} <ArrowRight size={14} />
+              </div>
+            </button>
+          )
+        })}
       </motion.div>
     </div>
   )
 }
 
 export default LandingHero
-
