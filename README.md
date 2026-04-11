@@ -7,7 +7,7 @@ LIVE DEPLOYED WEBSITE - https://credx-frontend.onrender.com
 ---
 
 ## 🏗️ Technical Innovation: The Smart Credential
-Unlike traditional dApps that require manual wallet searching, TrustChainX implements **Embedded Proofs**.
+Unlike traditional dApps that require manual wallet searching, CredX implements **Embedded Proofs**.
 - **Metadata Injection**: Using `pdf-lib`, we embed cryptographic signatures directly into PDF metadata.
 - **Instant Audit**: The system resolves identity *instantly* upon file upload, before performing a deep on-chain consistency check.
 - **Tamper Immunity**: SHA-256 local binary analysis detects even single-pixel alterations.
