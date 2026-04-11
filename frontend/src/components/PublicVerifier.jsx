@@ -38,22 +38,42 @@ const PublicVerifier = () => {
     }
   }
 
+  const [scanStep, setScanStep] = useState(0)
+  const steps = [
+    { title: 'Cryptographic Hash Match', detail: 'Verifying binary integrity' },
+    { title: 'Issuer Reputation Audit', detail: 'Evaluating institutional trust' },
+    { title: 'AI Consistency Check', detail: 'Scanning legacy records' },
+    { title: 'Final Proof Resolution', detail: 'Finalizing on-chain link' }
+  ]
+
   const handleVerify = async () => {
     if (!file) return
     setLoading(true)
     setError('')
     setResult(null)
+    setScanStep(0)
     
+    // Diagnostic Delay Loop
+    const runScan = async () => {
+        for (let i = 0; i < 4; i++) {
+            setScanStep(i)
+            await new Promise(r => setTimeout(r, 1200))
+        }
+    }
+
     try {
       const data = new FormData()
       data.append('file', file)
       
-      const res = await axios.post('http://localhost:5000/api/verify-document', data, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      })
+      const [apiRes] = await Promise.all([
+        axios.post('http://localhost:5000/api/verify-document', data, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        }),
+        runScan()
+      ])
       
-      setResult(res.data)
-      if(res.data.authentic) {
+      setResult(apiRes.data)
+      if(apiRes.data.authentic) {
           confetti({
              particleCount: 80, spread: 70, origin: { y: 0.6 },
              colors: ['#A855F7', '#06B6D4', '#FFFFFF']

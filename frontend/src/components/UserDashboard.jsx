@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Award, Clock, ChevronRight, Share2, Download, Filter, MapPin, ShieldCheck, Activity, Sparkles, Zap, Loader2, Search, XCircle, Lock, User, Globe, BarChart3 } from 'lucide-react'
 import axios from 'axios'
 import { QRCodeSVG } from 'qrcode.react'
+import EvidenceLattice from './EvidenceLattice'
 
 const UserDashboard = () => {
   const [data, setData] = useState(null)
@@ -133,14 +134,7 @@ const UserDashboard = () => {
                     
                     <div className="flex flex-col items-center text-center space-y-10 relative z-10">
                         <div className="relative">
-                            <motion.div 
-                                animate={{ rotate: 360 }}
-                                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                                className="absolute -inset-4 border border-dashed border-accent/20 rounded-full"
-                            />
-                            <div className="w-48 h-48 rounded-sm overflow-hidden border border-white/[0.05] p-2 bg-black/40 backdrop-blur-2xl transition-transform duration-700 group-hover/profile:scale-105">
-                                <img src={`https://api.dicebear.com/7.x/shapes/svg?seed=${data.wallet}`} alt="Avatar" className="w-full h-full object-cover rounded-sm bg-white/[0.02]" />
-                            </div>
+                            <EvidenceLattice credentials={data.certificates} />
                         </div>
                         <div className="space-y-4">
                             <h4 className="text-2xl font-black tracking-tight uppercase italic text-white/80">CORE NODE</h4>

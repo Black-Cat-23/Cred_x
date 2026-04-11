@@ -26,10 +26,11 @@ class TrustEngine {
         score: 0,
         verdict: 'NEW_IDENTITY',
         breakdown: {
-          issuerReputation:     { score: 0, weight: 0.30, label: 'Issuer Reputation' },
-          hashIntegrity:        { score: 0, weight: 0.35, label: 'On-Chain Hash Integrity' },
-          temporalConsistency:  { score: 0, weight: 0.20, label: 'Temporal Consistency' },
+          issuerReputation:     { score: 0, weight: 0.25, label: 'Issuer Reputation' },
+          hashIntegrity:        { score: 0, weight: 0.30, label: 'On-Chain Hash Integrity' },
+          temporalConsistency:  { score: 0, weight: 0.15, label: 'Temporal Consistency' },
           credentialDiversity:  { score: 0, weight: 0.15, label: 'Credential Diversity' },
+          sybilResistance:      { score: 0, weight: 0.15, label: 'Sybil Resistance' },
         },
         flags: ['NO_CREDENTIALS_ON_CHAIN'],
         credentialCount: 0,
@@ -89,12 +90,32 @@ class TrustEngine {
     }
     const diversityScore = Math.min(100, (types.size * 20) + (issuers.size * 15) + Math.min(credentials.length, 5) * 5);
 
+    // ── 5. Sybil Resistance (15%) ────────────────────────────────
+    // Detects rapid-fire certificate acquisition or cluster collusion.
+    let sybilScore = 100;
+    const oneDay = 86400000;
+    const certsLast24h = credentials.filter(c => {
+        const t = c.issuedAt ? (typeof c.issuedAt === 'string' ? new Date(c.issuedAt).getTime() : c.issuedAt * 1000) : 0;
+        return (now - t) < oneDay;
+    }).length;
+
+    if (certsLast24h > 3) {
+        sybilScore -= 40;
+        flags.push('SYBIL_ALERT: UNUSUAL_VELOCITY_DETECTED');
+    }
+    if (issuers.size === 1 && credentials.length > 4) {
+        sybilScore -= 20;
+        flags.push('REPUTATION_CLUSTER: SINGLE_ISSUER_DEPENDENCY');
+    }
+    sybilScore = Math.max(0, sybilScore);
+
     // ── Weighted Final Score ──────────────────────────────────────
     const finalScore = Math.round(
-      avgIssuerRep    * 0.30 +
-      hashScore       * 0.35 +
-      temporalScore   * 0.20 +
-      diversityScore  * 0.15
+      avgIssuerRep    * 0.25 +
+      hashScore       * 0.30 +
+      temporalScore   * 0.15 +
+      diversityScore  * 0.15 +
+      sybilScore      * 0.15
     );
 
     // ── Verdict ───────────────────────────────────────────────────
@@ -109,10 +130,11 @@ class TrustEngine {
       score:   finalScore,
       verdict,
       breakdown: {
-        issuerReputation:    { score: Math.round(avgIssuerRep),  weight: 0.30, label: 'Issuer Reputation'       },
-        hashIntegrity:       { score: hashScore,                 weight: 0.35, label: 'On-Chain Hash Integrity'  },
-        temporalConsistency: { score: temporalScore,             weight: 0.20, label: 'Temporal Consistency'     },
+        issuerReputation:    { score: Math.round(avgIssuerRep),  weight: 0.25, label: 'Issuer Reputation'       },
+        hashIntegrity:       { score: hashScore,                 weight: 0.30, label: 'On-Chain Hash Integrity'  },
+        temporalConsistency: { score: temporalScore,             weight: 0.15, label: 'Temporal Consistency'     },
         credentialDiversity: { score: diversityScore,            weight: 0.15, label: 'Credential Diversity'     },
+        sybilResistance:     { score: sybilScore,                weight: 0.15, label: 'Sybil Resistance'         },
       },
       flags,
       credentialCount: credentials.length,
