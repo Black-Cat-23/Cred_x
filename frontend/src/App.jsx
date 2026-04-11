@@ -6,6 +6,8 @@ import AdminPanel from './components/AdminPanel'
 import UserDashboard from './components/UserDashboard'
 import LandingHero from './components/LandingHero'
 import IntelFeed from './components/IntelFeed'
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 import LuxuryBackground from './components/LuxuryBackground'
 
 function App() {
@@ -17,7 +19,7 @@ function App() {
   useEffect(() => {
     const checkBackend = async () => {
       try {
-        const res = await fetch('http://localhost:5000/')
+        const res = await fetch(`${API_URL}/`)
         if (res.ok) {
           setBackendOnline(true)
         } else {

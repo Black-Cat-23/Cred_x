@@ -5,6 +5,8 @@ import axios from 'axios'
 import confetti from 'canvas-confetti'
 import { QRCodeSVG } from 'qrcode.react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 async function calculateLocalHash(file) {
   const buffer = await file.arrayBuffer()
   const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
@@ -548,7 +550,7 @@ const AdminPanel = () => {
       data.append('date', new Date().toISOString())
       if (file) data.append('certificateFile', file)
 
-      const res = await axios.post('http://localhost:5000/api/issue-certificate', data, {
+      const res = await axios.post(`${API_URL}/api/issue-certificate`, data, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
 

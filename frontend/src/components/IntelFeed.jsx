@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Activity, Wifi, WifiOff, Server, Clock } from 'lucide-react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const IntelFeed = ({ backendOnline }) => {
   const [events, setEvents] = useState([])
   const [lastPing, setLastPing] = useState(null)
@@ -10,7 +12,7 @@ const IntelFeed = ({ backendOnline }) => {
   const pingBackend = useCallback(async () => {
     try {
       const start = Date.now()
-      const res = await fetch('http://localhost:5000/')
+      const res = await fetch(`${API_URL}/`)
       const latency = Date.now() - start
       
       if (res.ok) {

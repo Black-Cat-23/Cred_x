@@ -4,6 +4,8 @@ import { ShieldCheck, UploadCloud, FileText, XCircle, ChevronRight, CheckCircle2
 import axios from 'axios'
 import confetti from 'canvas-confetti'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 async function calculateLocalHash(file) {
   const buffer = await file.arrayBuffer()
   const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
@@ -93,7 +95,7 @@ const PublicVerifier = () => {
       const data = new FormData()
       data.append('file', file)
       const [apiRes] = await Promise.all([
-        axios.post('http://localhost:5000/api/verify-document', data, {
+        axios.post(`${API_URL}/api/verify-document`, data, {
           headers: { 'Content-Type': 'multipart/form-data' }
         }),
         runScan()

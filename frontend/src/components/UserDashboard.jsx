@@ -4,6 +4,8 @@ import { Award, ChevronRight, FileText, ShieldCheck, Loader2, Search, XCircle, H
 import axios from 'axios'
 import EvidenceLattice from './EvidenceLattice'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const CopyButton = ({ text }) => {
   const [copied, setCopied] = useState(false)
   const handleCopy = () => {
@@ -30,7 +32,7 @@ const UserDashboard = () => {
     setLoading(true)
     setError('')
     try {
-      const res = await axios.get(`http://localhost:5000/api/certificates/${addr}`)
+      const res = await axios.get(`${API_URL}/api/certificates/${addr}`)
       setData(res.data)
     } catch (e) {
       setError(e.response?.data?.error || 'Could not resolve wallet. Is the backend running?')
