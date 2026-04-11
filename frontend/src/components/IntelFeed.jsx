@@ -49,7 +49,7 @@ const IntelFeed = ({ backendOnline }) => {
   return (
     <div className="fixed bottom-6 left-6 z-50 hidden xl:block pointer-events-none">
       <div className="flex items-center gap-2 mb-3 ml-1">
-        <Activity size={10} className="text-indigo-400" />
+        <Activity size={10} className="text-teal-400" />
         <span className="text-[10px] font-semibold uppercase tracking-widest text-white/20">
           Network Activity
         </span>
@@ -65,7 +65,7 @@ const IntelFeed = ({ backendOnline }) => {
             className="card p-3 flex items-center gap-3 min-w-[240px] bg-black/80 backdrop-blur-lg pointer-events-auto"
           >
             <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-              event.type === 'CONNECTION_LOST' ? 'bg-red-500/10 text-red-400' : 'bg-white/[0.04] text-indigo-400/50'
+              event.type === 'CONNECTION_LOST' ? 'bg-red-500/10 text-red-400' : 'bg-white/[0.04] text-teal-400/50'
             }`}>
               {event.type === 'CONNECTION_LOST' ? <WifiOff size={12} /> : <Server size={12} />}
             </div>

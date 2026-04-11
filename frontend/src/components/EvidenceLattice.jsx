@@ -59,8 +59,8 @@ const EvidenceLattice = ({ credentials }) => {
             <circle 
               cx={node.x} cy={node.y} 
               r={node.type === 'core' ? 6 : 4} 
-              className={node.type === 'core' ? 'fill-indigo-500' : 'fill-white/20'}
-              style={node.type === 'core' ? { filter: 'drop-shadow(0 0 6px rgba(99,102,241,0.4))' } : {}}
+              className={node.type === 'core' ? 'fill-teal-500' : 'fill-white/20'}
+              style={node.type === 'core' ? { filter: 'drop-shadow(0 0 6px rgba(20,184,166,0.4))' } : {}}
             />
             <text 
               x={node.x} y={node.y + 18} 

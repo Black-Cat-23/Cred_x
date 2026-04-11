@@ -27,10 +27,10 @@ const CopyButton = ({ text }) => {
 
 const DataRow = ({ icon: Icon, label, value, mono = false, copyable = false }) => (
   <div className="flex items-start gap-3 py-3 border-b border-white/[0.04] last:border-0">
-    <Icon size={14} className="text-indigo-400 mt-0.5 shrink-0" />
+    <Icon size={14} className="text-teal-400 mt-0.5 shrink-0" />
     <div className="flex-1 min-w-0">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-white/30 mb-1">{label}</p>
-      <p className={`text-sm text-white/80 break-all ${mono ? 'font-mono text-xs' : ''}`}>{value || '—'}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-white/45 mb-1">{label}</p>
+      <p className={`text-sm text-white/85 break-all ${mono ? 'font-mono text-xs' : ''}`}>{value || '—'}</p>
     </div>
     {copyable && value && <CopyButton text={value} />}
   </div>
@@ -125,7 +125,7 @@ const PublicVerifier = () => {
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2 mb-3">
           Audit Terminal
         </h1>
-        <p className="text-white/30 max-w-lg">
+        <p className="text-white/55 max-w-lg">
           Upload any credential document to verify its authenticity against the blockchain. Supports PDF, images, and any file type.
         </p>
       </div>
@@ -141,16 +141,16 @@ const PublicVerifier = () => {
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
             className={`w-full py-20 border-2 border-dashed rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all ${
-              dragOver ? 'border-indigo-500/50 bg-indigo-500/5' : 'border-white/[0.08] hover:border-white/20 hover:bg-white/[0.02]'
+              dragOver ? 'border-teal-500/50 bg-teal-500/5' : 'border-white/[0.08] hover:border-white/20 hover:bg-white/[0.02]'
             }`}
             id="upload-zone"
           >
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-            <div className="w-14 h-14 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-white/30 mb-5">
+            <div className="w-14 h-14 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-white/50 mb-5">
               <UploadCloud size={24} />
             </div>
             <h3 className="font-semibold text-lg mb-1">Drop your document here</h3>
-            <p className="text-sm text-white/25">or click to browse — PDF, IMG, JSON, any file</p>
+            <p className="text-sm text-white/45">or click to browse — PDF, IMG, JSON, any file</p>
           </div>
         ) : (
           <AnimatePresence mode="wait">
@@ -169,13 +169,13 @@ const PublicVerifier = () => {
                       <p className="section-label mb-1">Scanning</p>
                       <p className="text-xl font-bold">{steps[scanStep].title}</p>
                     </div>
-                    <span className="text-lg font-mono font-bold text-indigo-400">
+                    <span className="text-lg font-mono font-bold text-teal-400">
                       {Math.round(((scanStep + 1) / 4) * 100)}%
                     </span>
                   </div>
                   <div className="h-1 w-full bg-white/[0.06] rounded-full overflow-hidden">
                     <motion.div 
-                      className="h-full bg-indigo-500 rounded-full"
+                      className="h-full bg-teal-500 rounded-full"
                       animate={{ width: `${((scanStep + 1) / 4) * 100}%` }}
                       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                     />
@@ -257,7 +257,7 @@ const PublicVerifier = () => {
                     {result.embeddedInfo && (
                       <>
                         <div className="mt-4 pt-4 border-t border-white/[0.04]">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-400 mb-3">Embedded Proof (PDF Metadata)</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-400 mb-3">Embedded Proof (PDF Metadata)</p>
                           <DataRow icon={User} label="Embedded Name" value={result.embeddedInfo.name} />
                           <DataRow icon={Lock} label="Embedded Wallet" value={result.embeddedInfo.wallet} mono copyable />
                           <DataRow icon={GraduationCap} label="Embedded Course" value={result.embeddedInfo.course} />
@@ -277,7 +277,7 @@ const PublicVerifier = () => {
               /* ── File Ready / Pre-verify ── */
               <div className="flex flex-col items-center py-12 space-y-8">
                 <div className="card p-6 flex items-center gap-5 w-full max-w-lg">
-                  <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/15 flex items-center justify-center text-indigo-400">
+                  <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/15 flex items-center justify-center text-teal-400">
                     <FileText size={22} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -295,7 +295,7 @@ const PublicVerifier = () => {
                 <div className="w-full max-w-lg">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-white/20 mb-2 ml-1">Local SHA-256 Hash</p>
                   <div className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.06] rounded-lg px-4 py-2.5">
-                    <p className="text-xs font-mono text-indigo-400/70 break-all flex-1">{localHash}</p>
+                    <p className="text-xs font-mono text-teal-400/70 break-all flex-1">{localHash}</p>
                     <CopyButton text={localHash} />
                   </div>
                 </div>

@@ -60,7 +60,7 @@ function App() {
               </div>
               <div className="flex flex-col">
                 <span className="text-lg font-bold tracking-tight">
-                  Cred<span className="text-indigo-400">X</span>
+                  Cred<span className="text-teal-400">X</span>
                 </span>
                 <span className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/25 hidden sm:block">
                   Protocol
@@ -80,7 +80,7 @@ function App() {
                     className={`flex items-center gap-2.5 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all duration-300 relative ${
                       activeTab === item.id 
                       ? 'text-white' 
-                      : 'text-white/30 hover:text-white/60'
+                      : 'text-white/50 hover:text-white/80'
                     }`}
                   >
                     {activeTab === item.id && (
@@ -104,7 +104,7 @@ function App() {
                   backendOnline === null ? 'bg-yellow-500 animate-pulse' :
                   backendOnline ? 'bg-emerald-500' : 'bg-red-500'
                 }`} />
-                <span className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">
+                <span className="text-[10px] font-semibold text-white/60 uppercase tracking-wider">
                   {backendOnline === null ? 'Checking' : backendOnline ? 'Online' : 'Offline'}
                 </span>
               </div>

@@ -5,8 +5,8 @@
 :root {
   --bg: #000000;
   --fg: #fafafa;
-  --accent: #6366f1;
-  --accent-light: #818cf8;
+  --accent: #14b8a6;
+  --accent-light: #2dd4bf;
   --border: rgba(255, 255, 255, 0.08);
   --surface: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.06);
@@ -49,7 +49,7 @@ body {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  border-radius: 0.75rem;
+  border-radius: 9999px;
   font-weight: 600;
   font-size: 0.875rem;
   transition: all 0.2s ease;
@@ -65,12 +65,12 @@ body {
 .btn-primary {
   background: var(--accent);
   color: white;
-  box-shadow: 0 0 24px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 24px rgba(20, 184, 166, 0.15);
 }
 
 .btn-primary:hover {
-  background: #4f46e5;
-  box-shadow: 0 0 32px rgba(99, 102, 241, 0.25);
+  background: #0d9488;
+  box-shadow: 0 0 32px rgba(20, 184, 166, 0.25);
 }
 
 .btn-outline {
@@ -98,7 +98,7 @@ body {
 }
 
 .input::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .input:focus {
@@ -113,7 +113,7 @@ body {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
   margin-bottom: 0.5rem;
 }
 

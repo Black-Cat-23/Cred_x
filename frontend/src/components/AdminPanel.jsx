@@ -164,7 +164,7 @@ function drawModernTemplate(ctx, W, H, certData) {
   ctx.fillText('✦', W/2, 122)
 
   // Protocol label
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)'
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
   ctx.font = '600 10px Arial, sans-serif'
   ctx.fillText('C R E D X   P R O T O C O L', W/2, 168)
 
@@ -182,7 +182,7 @@ function drawModernTemplate(ctx, W, H, certData) {
   ctx.fillRect(W/2-150, 238, 300, 2)
 
   // Body
-  ctx.fillStyle = 'rgba(255,255,255,0.3)'
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'
   ctx.font = '400 14px Arial, sans-serif'
   ctx.fillText('This is to certify that', W/2, 280)
 
@@ -190,7 +190,7 @@ function drawModernTemplate(ctx, W, H, certData) {
   ctx.font = 'bold 40px Arial, sans-serif'
   ctx.fillText(certData.name || 'Recipient Name', W/2, 328)
 
-  ctx.fillStyle = 'rgba(255,255,255,0.3)'
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'
   ctx.font = '400 14px Arial, sans-serif'
   ctx.fillText('has been awarded an on-chain credential for', W/2, 370)
 
@@ -199,18 +199,18 @@ function drawModernTemplate(ctx, W, H, certData) {
   ctx.fillText(certData.course || 'Course Name', W/2, 415)
 
   if (certData.grade && certData.grade !== 'N/A') {
-    ctx.fillStyle = 'rgba(255,255,255,0.45)'
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'
     ctx.font = '500 15px Arial, sans-serif'
     ctx.fillText(`Grade: ${certData.grade}`, W/2, 450)
   }
 
   drawFooterDetails(ctx, W, H, certData, {
-    dimLabel: 'rgba(255,255,255,0.18)',
-    dimValue: 'rgba(255,255,255,0.6)',
-    accent: 'rgba(99,102,241,0.7)',
-    accentDim: 'rgba(99,102,241,0.4)',
-    line: 'rgba(255,255,255,0.04)',
-    footer: 'rgba(255,255,255,0.12)',
+    dimLabel: 'rgba(255,255,255,0.35)',
+    dimValue: 'rgba(255,255,255,0.75)',
+    accent: 'rgba(99,102,241,0.8)',
+    accentDim: 'rgba(99,102,241,0.55)',
+    line: 'rgba(255,255,255,0.06)',
+    footer: 'rgba(255,255,255,0.25)',
   })
 }
 
@@ -275,7 +275,7 @@ function drawClassicTemplate(ctx, W, H, certData) {
   ctx.fillRect(W/2-180, 190, 360, 1)
 
   // Body
-  ctx.fillStyle = 'rgba(255, 248, 230, 0.35)'
+  ctx.fillStyle = 'rgba(255, 248, 230, 0.55)'
   ctx.font = 'italic 14px Georgia, serif'
   ctx.fillText('This certificate is proudly presented to', W/2, 235)
 
@@ -288,7 +288,7 @@ function drawClassicTemplate(ctx, W, H, certData) {
   ctx.fillStyle = 'rgba(212, 168, 83, 0.2)'
   ctx.fillRect(W/2 - nameWidth/2 - 20, 300, nameWidth + 40, 1)
 
-  ctx.fillStyle = 'rgba(255, 248, 230, 0.35)'
+  ctx.fillStyle = 'rgba(255, 248, 230, 0.55)'
   ctx.font = 'italic 14px Georgia, serif'
   ctx.fillText('for successfully completing the program of study in', W/2, 340)
 
@@ -297,7 +297,7 @@ function drawClassicTemplate(ctx, W, H, certData) {
   ctx.fillText(certData.course || 'Course Name', W/2, 390)
 
   if (certData.grade && certData.grade !== 'N/A') {
-    ctx.fillStyle = 'rgba(255, 248, 230, 0.4)'
+    ctx.fillStyle = 'rgba(255, 248, 230, 0.55)'
     ctx.font = '500 15px Georgia, serif'
     ctx.fillText(`with the grade of ${certData.grade}`, W/2, 425)
   }
@@ -307,12 +307,12 @@ function drawClassicTemplate(ctx, W, H, certData) {
   ctx.fillRect(100, H - 245, W-200, 1)
 
   drawFooterDetails(ctx, W, H, certData, {
-    dimLabel: 'rgba(255,248,230,0.15)',
-    dimValue: 'rgba(255,248,230,0.5)',
-    accent: 'rgba(212,168,83,0.6)',
-    accentDim: 'rgba(212,168,83,0.35)',
-    line: 'rgba(212,168,83,0.06)',
-    footer: 'rgba(255,248,230,0.1)',
+    dimLabel: 'rgba(255,248,230,0.3)',
+    dimValue: 'rgba(255,248,230,0.65)',
+    accent: 'rgba(212,168,83,0.75)',
+    accentDim: 'rgba(212,168,83,0.5)',
+    line: 'rgba(212,168,83,0.08)',
+    footer: 'rgba(255,248,230,0.2)',
   })
 }
 
@@ -364,7 +364,7 @@ function drawExecutiveTemplate(ctx, W, H, certData) {
   ctx.fillRect(W/2 - 60, 170, 120, 1)
 
   // Body
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.3)'
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.5)'
   ctx.font = '400 13px Arial, sans-serif'
   ctx.fillText('Awarded to', W/2, 220)
 
@@ -376,7 +376,7 @@ function drawExecutiveTemplate(ctx, W, H, certData) {
   ctx.fillStyle = 'rgba(148, 163, 184, 0.1)'
   ctx.fillRect(W/2 - 100, 290, 200, 1)
 
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.3)'
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.5)'
   ctx.font = '400 13px Arial, sans-serif'
   ctx.fillText('for demonstrated excellence in', W/2, 330)
 
@@ -385,7 +385,7 @@ function drawExecutiveTemplate(ctx, W, H, certData) {
   ctx.fillText(certData.course || 'Course Name', W/2, 378)
 
   if (certData.grade && certData.grade !== 'N/A') {
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.35)'
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.55)'
     ctx.font = '500 15px Arial, sans-serif'
     ctx.fillText(`Classification: ${certData.grade}`, W/2, 415)
   }
@@ -395,12 +395,12 @@ function drawExecutiveTemplate(ctx, W, H, certData) {
   ctx.beginPath(); ctx.moveTo(100, H-250); ctx.lineTo(W-100, H-250); ctx.stroke()
 
   drawFooterDetails(ctx, W, H, certData, {
-    dimLabel: 'rgba(148,163,184,0.2)',
-    dimValue: 'rgba(226,232,240,0.55)',
-    accent: 'rgba(148,163,184,0.6)',
-    accentDim: 'rgba(148,163,184,0.35)',
-    line: 'rgba(148,163,184,0.05)',
-    footer: 'rgba(148,163,184,0.12)',
+    dimLabel: 'rgba(148,163,184,0.35)',
+    dimValue: 'rgba(226,232,240,0.7)',
+    accent: 'rgba(148,163,184,0.75)',
+    accentDim: 'rgba(148,163,184,0.5)',
+    line: 'rgba(148,163,184,0.07)',
+    footer: 'rgba(148,163,184,0.2)',
   })
 }
 
@@ -461,6 +461,44 @@ const LivePreview = ({ formData, templateId }) => {
   )
 }
 
+const TemplateThumbnail = ({ templateId }) => {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const certData = {
+      name: 'John Doe',
+      course: 'Advanced Credential',
+      grade: 'A+',
+      wallet: '0x12...345',
+      credentialType: 'Certification',
+      date: new Date().toLocaleDateString(),
+      tokenId: null,
+      txHash: null,
+      ipfsCID: null,
+      documentHash: null,
+    }
+
+    const W = 1200, H = 800
+    canvas.width = W
+    canvas.height = H
+    const ctx = canvas.getContext('2d')
+
+    if (templateId === 'classic') drawClassicTemplate(ctx, W, H, certData)
+    else if (templateId === 'executive') drawExecutiveTemplate(ctx, W, H, certData)
+    else drawModernTemplate(ctx, W, H, certData)
+  }, [templateId])
+
+  return (
+    <div className="w-full aspect-[3/2] rounded overflow-hidden mb-3 border border-white/10 relative bg-[#0a0a0f] pointer-events-none">
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full object-cover"
+      />
+    </div>
+  )
+}
 
 /* ═══════════════════════════════════════════════════════════════
    AdminPanel Component
@@ -635,7 +673,7 @@ const AdminPanel = () => {
       <div className="mb-12">
         <span className="section-label">Issuance</span>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2 mb-3">Issue Credential</h1>
-        <p className="text-white/30 max-w-lg">
+        <p className="text-white/55 max-w-lg">
           Anchor new institutional credentials to the blockchain. The document will be hashed, pinned to IPFS, and minted as a Soulbound Token.
         </p>
       </div>
@@ -650,41 +688,41 @@ const AdminPanel = () => {
             {/* Visual Certificate Card */}
             <div className="card overflow-hidden">
               <div className="relative bg-gradient-to-br from-[#0a0a14] to-[#0f0f1e] p-10 sm:p-14">
-                <div className="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-indigo-500/40 rounded-tl-sm" />
-                <div className="absolute top-6 right-6 w-8 h-8 border-t-2 border-r-2 border-indigo-500/40 rounded-tr-sm" />
-                <div className="absolute bottom-6 left-6 w-8 h-8 border-b-2 border-l-2 border-indigo-500/40 rounded-bl-sm" />
-                <div className="absolute bottom-6 right-6 w-8 h-8 border-b-2 border-r-2 border-indigo-500/40 rounded-br-sm" />
+                <div className="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-teal-500/40 rounded-tl-sm" />
+                <div className="absolute top-6 right-6 w-8 h-8 border-t-2 border-r-2 border-teal-500/40 rounded-tr-sm" />
+                <div className="absolute bottom-6 left-6 w-8 h-8 border-b-2 border-l-2 border-teal-500/40 rounded-bl-sm" />
+                <div className="absolute bottom-6 right-6 w-8 h-8 border-b-2 border-r-2 border-teal-500/40 rounded-br-sm" />
                 <div className="absolute inset-4 border border-white/[0.03] rounded-lg pointer-events-none" />
 
                 <div className="relative z-10 flex flex-col lg:flex-row gap-10 lg:gap-16 items-center">
                   <div className="flex-1 text-center lg:text-left space-y-6">
                     <div className="flex items-center gap-2 justify-center lg:justify-start">
-                      <div className="w-6 h-6 bg-indigo-500/20 rounded flex items-center justify-center">
-                        <Shield size={12} className="text-indigo-400" />
+                      <div className="w-6 h-6 bg-teal-500/20 rounded flex items-center justify-center">
+                        <Shield size={12} className="text-teal-400" />
                       </div>
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/25">CredX Protocol</span>
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">CredX Protocol</span>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-white/25 mb-2">Certificate of Verification</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-white/40 mb-2">Certificate of Verification</p>
                       <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{issuedMeta.name}</h2>
                     </div>
                     <div>
-                      <p className="text-xs text-white/30 mb-1">has been awarded an on-chain credential for</p>
-                      <p className="text-xl sm:text-2xl font-semibold text-indigo-400">{issuedMeta.course}</p>
+                      <p className="text-xs text-white/50 mb-1">has been awarded an on-chain credential for</p>
+                      <p className="text-xl sm:text-2xl font-semibold text-teal-400">{issuedMeta.course}</p>
                       {issuedMeta.grade && issuedMeta.grade !== 'N/A' && (
                         <p className="text-sm text-white/40 mt-1">Grade: {issuedMeta.grade}</p>
                       )}
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-white/[0.04]">
-                      <div><p className="text-[9px] font-semibold uppercase tracking-wider text-white/15 mb-1">Token ID</p><p className="text-sm font-mono text-white/60">#{result.tokenId}</p></div>
-                      <div><p className="text-[9px] font-semibold uppercase tracking-wider text-white/15 mb-1">Type</p><p className="text-sm text-white/60">{issuedMeta.credentialType}</p></div>
-                      <div><p className="text-[9px] font-semibold uppercase tracking-wider text-white/15 mb-1">Issued</p><p className="text-sm text-white/60">{issuedMeta.date}</p></div>
+                      <div><p className="text-[9px] font-semibold uppercase tracking-wider text-white/30 mb-1">Token ID</p><p className="text-sm font-mono text-white/70">#{result.tokenId}</p></div>
+                      <div><p className="text-[9px] font-semibold uppercase tracking-wider text-white/30 mb-1">Type</p><p className="text-sm text-white/70">{issuedMeta.credentialType}</p></div>
+                      <div><p className="text-[9px] font-semibold uppercase tracking-wider text-white/30 mb-1">Issued</p><p className="text-sm text-white/70">{issuedMeta.date}</p></div>
                     </div>
                   </div>
 
                   {/* QR Code */}
                   <div className="shrink-0 flex flex-col items-center gap-5">
-                    <div className="bg-white p-4 rounded-xl shadow-lg shadow-indigo-500/10">
+                    <div className="bg-white p-4 rounded-xl shadow-lg shadow-teal-500/10">
                       <QRCodeSVG
                         value={getQRPayload() || getShareableLink() || `credx://token/${result.tokenId}`}
                         size={160} level="L" bgColor="#ffffff" fgColor="#0a0a0f"
@@ -692,7 +730,7 @@ const AdminPanel = () => {
                     </div>
                     <p className="text-[9px] text-white/15 uppercase tracking-wider text-center">Scan for full certificate</p>
                     <div className="w-full max-w-[180px] space-y-2 bg-white/[0.02] rounded-lg p-3 border border-white/[0.04]">
-                      <p className="text-[8px] font-semibold uppercase tracking-widest text-indigo-400/60 text-center mb-2">QR Contains</p>
+                      <p className="text-[8px] font-semibold uppercase tracking-widest text-teal-400/60 text-center mb-2">QR Contains</p>
                       {[
                         { k: 'Name', v: issuedMeta.name },
                         { k: 'Course', v: issuedMeta.course },
@@ -713,7 +751,7 @@ const AdminPanel = () => {
                 <div className="relative z-10 mt-8 pt-6 border-t border-white/[0.04] flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span className="text-[9px] text-white/20 uppercase tracking-wider">Blockchain Verified • Soulbound (ERC-721)</span>
+                    <span className="text-[9px] text-white/35 uppercase tracking-wider">Blockchain Verified • Soulbound (ERC-721)</span>
                   </div>
                   <span className="text-[9px] font-mono text-white/10 break-all">TX: {result.txHash ? `${result.txHash.substring(0, 20)}...` : '—'}</span>
                 </div>
@@ -735,7 +773,7 @@ const AdminPanel = () => {
               <div className="card p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-white/20 mb-2">Shareable Link</p>
                 <div className="flex items-center gap-2">
-                  <a href={getShareableLink()} target="_blank" rel="noopener noreferrer" className="text-xs font-mono text-indigo-400 hover:text-indigo-300 transition-colors break-all flex-1">{getShareableLink()}</a>
+                  <a href={getShareableLink()} target="_blank" rel="noopener noreferrer" className="text-xs font-mono text-teal-400 hover:text-teal-300 transition-colors break-all flex-1">{getShareableLink()}</a>
                   <CopyButton text={getShareableLink()} />
                   <a href={getShareableLink()} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded hover:bg-white/10 transition-colors text-white/30 hover:text-white/60" title="Open"><ExternalLink size={14} /></a>
                 </div>
@@ -757,8 +795,8 @@ const AdminPanel = () => {
           {/* ── Template Selector ── */}
           <div className="card p-6">
             <div className="flex items-center gap-2 mb-5">
-              <Layout size={14} className="text-indigo-400" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-white/30">Certificate Template</span>
+              <Layout size={14} className="text-teal-400" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/50">Certificate Template</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {Object.values(TEMPLATES).map((tpl) => (
@@ -767,34 +805,23 @@ const AdminPanel = () => {
                   onClick={() => setSelectedTemplate(tpl.id)}
                   className={`relative p-5 rounded-xl border-2 transition-all duration-300 text-left group ${
                     selectedTemplate === tpl.id
-                      ? 'border-indigo-500/50 bg-indigo-500/5'
+                      ? 'border-teal-500/50 bg-teal-500/5'
                       : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]'
                   }`}
                   id={`template-${tpl.id}`}
                 >
                   {selectedTemplate === tpl.id && (
                     <div className="absolute top-3 right-3">
-                      <CheckCircle2 size={16} className="text-indigo-400" />
+                      <CheckCircle2 size={16} className="text-teal-400" />
                     </div>
                   )}
                   
-                  {/* Mini color preview bar */}
-                  <div className="flex items-center gap-3 mb-3">
-                    <div 
-                      className="w-10 h-6 rounded" 
-                      style={{ background: tpl.preview, border: `1px solid ${tpl.accent}40` }}
-                    >
-                      <div className="w-full h-full flex items-center justify-center">
-                        <div className="w-4 h-[1px]" style={{ background: tpl.accent }} />
-                      </div>
-                    </div>
-                    <div className="w-2 h-2 rounded-full" style={{ background: tpl.accent }} />
-                  </div>
+                  <TemplateThumbnail templateId={tpl.id} />
 
-                  <h4 className={`font-semibold text-sm mb-0.5 ${selectedTemplate === tpl.id ? 'text-white' : 'text-white/60'}`}>
+                  <h4 className={`font-semibold text-sm mb-0.5 ${selectedTemplate === tpl.id ? 'text-white' : 'text-white/70'}`}>
                     {tpl.name}
                   </h4>
-                  <p className="text-[10px] text-white/25">{tpl.desc}</p>
+                  <p className="text-[10px] text-white/45">{tpl.desc}</p>
                 </button>
               ))}
             </div>
@@ -807,8 +834,8 @@ const AdminPanel = () => {
               {/* Left — Form Fields */}
               <div className="lg:col-span-3 p-8 space-y-6">
                 <div className="flex items-center gap-2 pb-4 border-b border-white/[0.04]">
-                  <Shield size={14} className="text-indigo-400" />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-white/30">Recipient Details</span>
+                  <Shield size={14} className="text-teal-400" />
+                  <span className="text-xs font-semibold uppercase tracking-wider text-white/50">Recipient Details</span>
                 </div>
                 
                 <form onSubmit={handleMint} className="space-y-5">
@@ -842,22 +869,22 @@ const AdminPanel = () => {
               {/* Right — File Upload + Submit */}
               <div className="lg:col-span-2 p-8 space-y-6 bg-white/[0.01] border-t lg:border-t-0 lg:border-l border-white/[0.04]">
                 <div className="flex items-center gap-2 pb-4 border-b border-white/[0.04]">
-                  <FileText size={14} className="text-indigo-400" />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-white/30">Document (Optional)</span>
+                  <FileText size={14} className="text-teal-400" />
+                  <span className="text-xs font-semibold uppercase tracking-wider text-white/50">Document (Optional)</span>
                 </div>
 
                 {!file ? (
                   <div onClick={() => fileInputRef.current?.click()} className="h-40 border-2 border-dashed border-white/[0.08] rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-white/[0.02] hover:border-white/15 transition-all" id="admin-upload-zone">
                     <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-                    <UploadCloud size={22} className="text-white/20 mb-3" />
-                    <span className="text-xs text-white/25">Attach document (PDF recommended)</span>
+                    <UploadCloud size={22} className="text-white/40 mb-3" />
+                    <span className="text-xs text-white/45">Attach document (PDF recommended)</span>
                   </div>
                 ) : (
                   <div className="card p-4 flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400"><FileText size={18} /></div>
+                    <div className="w-10 h-10 rounded-lg bg-teal-500/10 flex items-center justify-center text-teal-400"><FileText size={18} /></div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{file.name}</p>
-                      <p className="text-[10px] text-white/25 font-mono">{(file.size / 1024).toFixed(1)} KB</p>
+                      <p className="text-[10px] text-white/45 font-mono">{(file.size / 1024).toFixed(1)} KB</p>
                     </div>
                     <button onClick={() => { setFile(null); if (fileInputRef.current) fileInputRef.current.value = '' }} className="p-1.5 rounded-lg hover:bg-white/[0.06] text-white/30"><XCircle size={16} /></button>
                   </div>
@@ -865,8 +892,8 @@ const AdminPanel = () => {
 
                 {localHash && (
                   <div className="bg-white/[0.02] rounded-lg p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-white/20 mb-1">SHA-256</p>
-                    <p className="text-[10px] font-mono text-indigo-400/60 break-all">{localHash}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-white/40 mb-1">SHA-256</p>
+                    <p className="text-[10px] font-mono text-teal-400/60 break-all">{localHash}</p>
                   </div>
                 )}
 
@@ -883,7 +910,7 @@ const AdminPanel = () => {
                 <button onClick={handleMint} disabled={loading} className="btn btn-primary w-full py-3.5 disabled:opacity-50 disabled:cursor-not-allowed" id="mint-btn">
                   {loading ? <Loader2 className="animate-spin" size={18} /> : <>Issue Credential <ChevronRight size={16} /></>}
                 </button>
-                <p className="text-[10px] text-center text-white/15">This action mints a Soulbound Token and is irreversible.</p>
+                <p className="text-[10px] text-center text-white/35">This action mints a Soulbound Token and is irreversible.</p>
               </div>
             </div>
           </div>
@@ -892,15 +919,15 @@ const AdminPanel = () => {
           <div className="card p-6">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
-                <Eye size={14} className="text-indigo-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-white/30">Live Preview</span>
+                <Eye size={14} className="text-teal-400" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-white/50">Live Preview</span>
               </div>
-              <span className="text-[10px] text-white/15 uppercase tracking-wider">
+              <span className="text-[10px] text-white/35 uppercase tracking-wider">
                 {TEMPLATES[selectedTemplate]?.name} Template
               </span>
             </div>
             <LivePreview formData={formData} templateId={selectedTemplate} />
-            <p className="text-[10px] text-white/15 text-center mt-4">
+            <p className="text-[10px] text-white/35 text-center mt-4">
               This preview updates as you type. Token ID, hashes, and IPFS data will appear after issuance.
             </p>
           </div>
@@ -918,7 +945,7 @@ const TechDetails = ({ result }) => {
   return (
     <div className="card overflow-hidden">
       <button onClick={() => setOpen(!open)} className="w-full p-5 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors" id="tech-details-toggle">
-        <div className="flex items-center gap-2"><Hash size={14} className="text-indigo-400" /><span className="text-xs font-semibold uppercase tracking-wider text-white/30">Technical Details</span></div>
+        <div className="flex items-center gap-2"><Hash size={14} className="text-teal-400" /><span className="text-xs font-semibold uppercase tracking-wider text-white/30">Technical Details</span></div>
         <ChevronRight size={14} className={`text-white/15 transition-transform duration-200 ${open ? 'rotate-90' : ''}`} />
       </button>
       <AnimatePresence>
@@ -944,7 +971,7 @@ const DetailItem = ({ label, value, copyable, accent, full }) => (
   <div className={`bg-white/[0.02] rounded-lg p-3 space-y-1 ${full ? 'sm:col-span-2' : ''}`}>
     <p className="text-[10px] font-semibold uppercase tracking-wider text-white/20">{label}</p>
     <div className="flex items-center gap-2">
-      <p className={`text-xs font-mono break-all ${accent ? 'text-indigo-400/70' : 'text-white/60'}`}>{value}</p>
+      <p className={`text-xs font-mono break-all ${accent ? 'text-teal-400/70' : 'text-white/60'}`}>{value}</p>
       {copyable && value && <CopyButton text={value} />}
     </div>
   </div>
