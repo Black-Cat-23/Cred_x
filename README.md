@@ -2,6 +2,8 @@
 
 CredX is a production-grade Web3 platform designed to eliminate credential fraud via **Smart Cryptographic Proofs** and **Soulbound Tokens (SBTs)**. Built for high-stakes enterprise environments, it combines on-chain auditability with seamless, automated identity resolution.
 
+LIVE DEPLOYED WEBSITE - https://credx-frontend.onrender.com
+
 ---
 
 ## 🏗️ Technical Innovation: The Smart Credential
