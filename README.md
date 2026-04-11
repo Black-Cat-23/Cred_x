@@ -1,6 +1,6 @@
-# TrustChainX: Elite Credential Integrity Protocol
+# CredX: Elite Credential Integrity Protocol
 
-TrustChainX is a production-grade Web3 platform designed to eliminate credential fraud via **Smart Cryptographic Proofs** and **Soulbound Tokens (SBTs)**. Built for high-stakes enterprise environments, it combines on-chain auditability with seamless, automated identity resolution.
+CredX is a production-grade Web3 platform designed to eliminate credential fraud via **Smart Cryptographic Proofs** and **Soulbound Tokens (SBTs)**. Built for high-stakes enterprise environments, it combines on-chain auditability with seamless, automated identity resolution.
 
 ---
 
